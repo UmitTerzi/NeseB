@@ -116,4 +116,4 @@ python3 -m http.server 8000
 
 ## Lisans
 
-*Lisans bilgisi buraya eklenecek.*
+Yapandan Allah razı olsun demeniz yeterli.
