@@ -10,7 +10,7 @@ NeseB, aile büyüklerinizin ve akrabalarınızın kayıtlarını tutmanız, ku�
 
 > Ekran görüntülerindeki kişiler örnek (kurgusal) aile verisidir.
 
-**Canlı sürüm:** `https://<kullanici-adiniz>.github.io/<NeseB>/
+**Canlı sürüm:** `https://kullaniciumitterzi.github.io/NeseB/
 
 ---
 
