@@ -6,11 +6,11 @@ NeseB, aile büyüklerinizin ve akrabalarınızın kayıtlarını tutmanız, ku�
 
 | Masaüstü | Mobil |
 |---|---|
-| ![Masaüstü pano](docs/pano.png) | ![Mobil pano](docs/mobil.png) |
+| ![Masaüstü pano](pano.png) | ![Mobil pano](docs/mobil.png) |
 
 > Ekran görüntülerindeki kişiler örnek (kurgusal) aile verisidir.
 
-**Canlı sürüm:** `https://<kullanici-adiniz>.github.io/<depo-adi>/` *(GitHub Pages adresinizi buraya yazın)*
+**Canlı sürüm:** `https://<kullanici-adiniz>.github.io/<NeseB>/
 
 ---
 
