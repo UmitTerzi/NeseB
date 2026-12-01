@@ -1,0 +1,20 @@
+{
+  "id": "neseb-family-tree",
+  "name": "NeseB — Aile & Kuşak Ağacı",
+  "short_name": "NeseB",
+  "description": "Çevrimdışı çalışan, yerel depolamalı, GEDCOM ve JSON uyumlu modern aile ve kuşak ağacı uygulaması.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f5f0",
+  "theme_color": "#5f8d7b",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

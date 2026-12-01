@@ -1,0 +1,3808 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
+  <meta name="theme-color" content="#5f8d7b" />
+  <title>NeseB — Aile &amp; Kuşak Ağacı</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NeseB" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235f8d7b'/%3E%3Cpath d='M32 14v12M18 26h28M18 26v8M32 26v8M46 26v8M18 42v8M46 42v8M18 50h28' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-app: #f7f5f0;
+      --bg-surface: #ffffff;
+      --bg-elevated: #fbfaf7;
+      --bg-pastel-sage: #e4f0ea;
+      --bg-pastel-rose: #f9e6e4;
+      --bg-pastel-sky: #e4eff9;
+      --bg-pastel-sun: #fbf0d5;
+      --bg-pastel-lavender: #ece8fa;
+      --text-main: #1f2926;
+      --text-muted: #5b6964;
+      --text-faint: #84928d;
+      --accent: #4f826f;
+      --accent-strong: #3b6958;
+      --accent-soft: #dff0e8;
+      --border: #dfe5e1;
+      --border-strong: #c6d0ca;
+      --line-tree: #8fa39b;
+      --line-spouse: #679c73;
+      --male-bg: #dcebf7;
+      --male-fg: #265985;
+      --male-border: #8ebae0;
+      --female-bg: #f8dfe4;
+      --female-fg: #8c3953;
+      --female-border: #e39fb0;
+      --other-bg: #e7ece6;
+      --other-fg: #48594e;
+      --other-border: #b6c4ba;
+      --danger: #c65353;
+      --danger-soft: #fdeaea;
+      --shadow-sm: 0 2px 8px rgba(31, 41, 38, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 41, 38, 0.08);
+      --shadow-lg: 0 18px 44px rgba(31, 41, 38, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #141917;
+      --bg-surface: #1c2320;
+      --bg-elevated: #232c28;
+      --bg-pastel-sage: #21342c;
+      --bg-pastel-rose: #362326;
+      --bg-pastel-sky: #1e2d3b;
+      --bg-pastel-sun: #332c1d;
+      --bg-pastel-lavender: #282438;
+      --text-main: #ecf2ef;
+      --text-muted: #a6b5ae;
+      --text-faint: #75857e;
+      --accent: #6da690;
+      --accent-strong: #87beaa;
+      --accent-soft: #22382f;
+      --border: #2c3732;
+      --border-strong: #3d4c45;
+      --line-tree: #5b7168;
+      --line-spouse: #74b282;
+      --male-bg: #22384c;
+      --male-fg: #9cc8ec;
+      --male-border: #3d698f;
+      --female-bg: #42242e;
+      --female-fg: #f0a7bc;
+      --female-border: #85465b;
+      --other-bg: #28332c;
+      --other-fg: #b8c9be;
+      --other-border: #485c4f;
+      --danger: #e07272;
+      --danger-soft: #3a1f21;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 62px;
+      padding: 0 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--bg-pastel-sage), var(--bg-pastel-sky));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--accent-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent-strong);
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+      min-width: 150px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 3px rgba(79, 130, 111, 0.14);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .search-clear.visible { display: grid; }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 40;
+      display: none;
+    }
+
+    .search-results.open { display: block; }
+
+    .search-item {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--bg-pastel-sage); }
+
+    .workspace {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .view-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .view-panel.active { display: flex; }
+
+    .tree-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .tree-viewport.dragging { cursor: grabbing; }
+
+    .tree-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .tree-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .tree-nodes-layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .person-card {
+      position: absolute;
+      width: 176px;
+      min-height: 112px;
+      padding: 12px 10px 11px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: box-shadow 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+      user-select: none;
+    }
+
+    .person-card.gender-male { border-color: var(--male-border); }
+    .person-card.gender-female { border-color: var(--female-border); }
+    .person-card.gender-other { border-color: var(--other-border); }
+
+    .person-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .person-card.focused {
+      outline: 3px solid var(--accent);
+      box-shadow: 0 0 0 6px var(--accent-soft), var(--shadow-md);
+    }
+
+    .avatar-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .avatar-circle.male { background: var(--male-bg); color: var(--male-fg); }
+    .avatar-circle.female { background: var(--female-bg); color: var(--female-fg); }
+    .avatar-circle.other { background: var(--other-bg); color: var(--other-fg); }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .card-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .card-rel-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pastel-lavender);
+      color: var(--text-main);
+    }
+
+    .bottom-left-cluster {
+      position: fixed;
+      left: 16px;
+      bottom: 72px;
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .mode-pill-group {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mode-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mode-pill-btn.active {
+      background: var(--bg-pastel-sage);
+      color: var(--accent-strong);
+    }
+
+    .focus-reset-btn {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pastel-rose);
+      color: var(--female-fg);
+      border: 1px solid var(--female-border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+
+    .focus-reset-btn.visible { display: inline-flex; }
+
+    .focus-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .card-edit-btn {
+      position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; padding: 0;
+      border-radius: 50%; border: 1px solid var(--border-strong); background: var(--bg-surface);
+      color: var(--text-muted); font-size: 0.82rem; line-height: 1; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .card-edit-btn:hover { color: var(--accent-strong); border-color: var(--accent-strong); }
+
+    .fab-cluster {
+      position: fixed;
+      right: 16px;
+      bottom: 72px;
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fab-add {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 2px;
+    }
+
+    .fab-add:hover { background: var(--accent-strong); }
+
+    .zoom-stack {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .zoom-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--text-main);
+    }
+
+    .zoom-btn:hover { background: var(--bg-pastel-sage); }
+
+    .zoom-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 0;
+      user-select: none;
+    }
+
+    .list-view {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 18px 110px;
+    }
+
+    .list-header-bar {
+      max-width: 1080px;
+      margin: 0 auto 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gen-section {
+      max-width: 1080px;
+      margin: 0 auto 22px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gen-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-strong);
+    }
+
+    .gen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .list-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--bg-elevated);
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .list-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-pastel-sage);
+    }
+
+    .list-card-body { min-width: 0; flex: 1; }
+    .list-card-name { font-weight: 700; font-size: 0.96rem; }
+    .list-card-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .list-card-note {
+      font-size: 0.78rem;
+      color: var(--text-main);
+      margin-top: 6px;
+      background: var(--bg-surface);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .settings-view {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 18px 100px;
+    }
+
+    .settings-container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .settings-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .btn:hover { background: var(--bg-pastel-sage); border-color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: var(--accent-strong); }
+
+    .btn-pastel-rose {
+      background: var(--bg-pastel-rose);
+      color: var(--female-fg);
+      border-color: var(--female-border);
+    }
+
+    .btn-pastel-sky {
+      background: var(--bg-pastel-sky);
+      color: var(--male-fg);
+      border-color: var(--male-border);
+    }
+
+    .btn-pastel-sun {
+      background: var(--bg-pastel-sun);
+      color: var(--text-main);
+      border-color: #dec78e;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .bottom-nav {
+      height: 58px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      position: relative;
+    }
+
+    .nav-tab.active {
+      color: var(--accent-strong);
+      background: var(--bg-pastel-sage);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 20, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      position: relative;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .icon-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+    }
+
+    .icon-close:hover { background: var(--bg-pastel-rose); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      font-size: 0.92rem;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .date-helper-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .date-helper-row input { flex: 1; min-width: 130px; }
+
+    .relation-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .rel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pastel-sky);
+      color: var(--male-fg);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .rel-chip .rm-x {
+      font-weight: 800;
+      padding: 0 2px;
+      color: var(--danger);
+    }
+
+    .quick-link-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 74px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-main);
+      color: var(--bg-surface);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .report-sheet {
+      background: #ffffff;
+      color: #1a221f;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        padding: 12px !important;
+      }
+      .no-print { display: none !important; }
+    }
+
+    @media (max-width: 600px) {
+      .brand-sub { display: none; }
+      .person-card { width: 152px; padding: 10px 8px; }
+      .avatar-circle { width: 40px; height: 40px; font-size: 0.9rem; }
+      .bottom-left-cluster { left: 10px; bottom: 68px; }
+      .fab-cluster { right: 10px; bottom: 68px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-box">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v5"/>
+            <path d="M6 8h12"/>
+            <path d="M6 8v4"/>
+            <path d="M12 8v4"/>
+            <path d="M18 8v4"/>
+            <path d="M6 16v4h12v-4"/>
+            <circle cx="6" cy="14" r="2"/>
+            <circle cx="12" cy="14" r="2"/>
+            <circle cx="18" cy="14" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">NeseB</div>
+          <div class="brand-sub" id="brandSubText">Aile &amp; Kuşak Ağacı</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="Ad, soyad veya memleket ara..." />
+        <button id="searchClearBtn" class="search-clear" title="Temizle" aria-label="Temizle">✕</button>
+        <div id="searchResults" class="search-results"></div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="view-tree" class="view-panel active">
+        <div id="treeViewport" class="tree-viewport">
+          <div id="treeStage" class="tree-stage">
+            <svg id="treeSvg" class="tree-svg"></svg>
+            <div id="treeNodesLayer" class="tree-nodes-layer"></div>
+          </div>
+        </div>
+
+        <div id="generationListView" class="list-view" style="display:none;">
+          <div class="list-header-bar">
+            <div>
+              <h2 style="margin:0;font-size:1.18rem;" id="listHeadingText">Kuşak Listesi</h2>
+              <div style="font-size:0.84rem;color:var(--text-muted);" id="listSummaryText"></div>
+            </div>
+            <button class="btn btn-pastel-sky" id="openListReportBtn">Rehber Raporu</button>
+          </div>
+          <div id="generationSections"></div>
+        </div>
+
+        <div class="bottom-left-cluster">
+          <div class="focus-bar">
+            <button id="btnFocusBack" class="focus-reset-btn" title="Önceki kişiye dön"><span>←</span><span>Geri</span></button>
+            <div class="mode-pill-group" id="scopeGroup" role="group" aria-label="Kapsam">
+              <button class="mode-pill-btn" data-scope="narrow" title="Yalnızca üst ve alt soy">Soy</button>
+              <button class="mode-pill-btn" data-scope="siblings" title="Soy + kardeşler">+ Kardeş</button>
+              <button class="mode-pill-btn" data-scope="extended" title="Amca, hala, dayı ve kuzenler dahil">Geniş Aile</button>
+            </div>
+          </div>
+          <div class="mode-pill-group" role="group" aria-label="Görünüm Modu">
+            <button id="btnModeTree" class="mode-pill-btn active" title="Kuşak Ağacı">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v5M6 8h12M6 8v4M12 8v4M18 8v4"/></svg>
+              <span id="labelModeTree">Ağaç</span>
+            </button>
+            <button id="btnModeList" class="mode-pill-btn" title="Kuşak Listesi">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              <span id="labelModeList">Liste</span>
+            </button>
+          </div>
+
+          <button id="btnResetFocus" class="focus-reset-btn" title="Tüm Ağacı Göster">
+            <span>↺</span>
+            <span id="labelResetFocus">Tüm Ağaç</span>
+          </button>
+        </div>
+
+        <div class="fab-cluster">
+          <button id="fabAddPerson" class="fab-add" title="Yeni Kişi Ekle" aria-label="Yeni Kişi Ekle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+
+          <div class="zoom-stack">
+            <button id="zoomCenterBtn" class="zoom-btn" title="Sığdır ve Ortala" aria-label="Sığdır ve Ortala">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+            </button>
+            <div id="zoomPercentLabel" class="zoom-label">%100</div>
+            <button id="zoomOutBtn" class="zoom-btn" title="Uzaklaştır" aria-label="Uzaklaştır">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg>
+            </button>
+            <button id="zoomResetBtn" class="zoom-btn" title="%100" aria-label="%100">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view-panel">
+        <div class="settings-view">
+          <div class="settings-container">
+            <div class="settings-card" style="background: linear-gradient(135deg, var(--bg-surface), var(--bg-pastel-sage));">
+              <h3 id="secAppearance">Görünüm ve Dil</h3>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblThemeTitle">Tema</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblThemeDesc">Açık pastel veya koyu tema seçimi</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn" id="btnThemeLight">Açık</button>
+                  <button class="btn" id="btnThemeDark">Koyu</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblLangTitle">Dil / Language</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);">Türkçe / English</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn" id="btnLangTr">TR</button>
+                  <button class="btn" id="btnLangEn">EN</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblWelcomeAgain">Karşılama Ekranı</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblWelcomeDesc">Tanıtım penceresini tekrar aç</div>
+                </div>
+                <button class="btn btn-pastel-sky" id="btnOpenWelcome">Karşılama Penceresi</button>
+              </div>
+            </div>
+
+            <div class="settings-card" style="background: linear-gradient(135deg, var(--bg-surface), var(--bg-pastel-sky));">
+              <h3 id="secReports">Raporlama, Yazdırma ve Görselleştirme</h3>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblReportListTitle">Kuşak Rehberi Raporu</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblReportListDesc">Kuşaklara göre tam aile rehberi ve not dökümü</div>
+                </div>
+                <button class="btn btn-primary" id="btnOpenGuideReport">Rehberi Aç</button>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblPrintPosterTitle">Tek Sayfa / Poster Yazdır</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblPrintPosterDesc">Tarayıcı üzerinden düzenli kağıt çıktısı al</div>
+                </div>
+                <button class="btn" id="btnPrintTree">Yazdır</button>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblExportImageTitle">Görsel Olarak İndir</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblExportImageDesc">Kuşak ağacını SVG veya PNG görsel olarak kaydet</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-pastel-sun" id="btnExportSvg">SVG İndir</button>
+                  <button class="btn btn-pastel-sun" id="btnExportPng">PNG İndir</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 id="secBackup">Yedekleme, GEDCOM ve Veri Kontrolü</h3>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblJsonTitle">JSON Yedek &amp; İçe Aktar</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblJsonDesc">Yerel verileri JSON olarak yedekle veya farklı JSON şemasından aktar</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary" id="btnExportJson">JSON Yedek Al</button>
+                  <button class="btn" id="btnImportJsonTrigger">JSON Yükle</button>
+                  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblGedcomTitle">GEDCOM 5.5.1 (.ged)</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblGedcomDesc">Standart .ged dosyası içe veya dışa aktar</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-pastel-sky" id="btnExportGedcom">GEDCOM İndir</button>
+                  <button class="btn" id="btnImportGedcomTrigger">GEDCOM Yükle</button>
+                  <input type="file" id="gedcomFileInput" accept=".ged,.gedcom,text/plain" style="display:none;" />
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblHealthTitle">Kayıt Sağlık Kontrolü</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblHealthDesc">Eksik bilgi, tarih formatı veya bağ tutarsızlıklarını tara</div>
+                </div>
+                <button class="btn btn-pastel-sun" id="btnRunHealthCheck">Veri Kontrolü</button>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong>Son Yedeği Geri Yükle</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);">İçe aktarma, örnek yükleme veya silme öncesi otomatik alınan son kopyaya dön</div>
+                </div>
+                <button class="btn" id="btnRestorePrev">Geri Yükle</button>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong id="lblSampleResetTitle">Örnek Aile veya Boş Ağaç</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblSampleResetDesc">3 kuşaklı örnek aileye dön veya ağacı temizle</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn" id="btnLoadSample">Örnek Aile</button>
+                  <button class="btn btn-danger" id="btnClearAll">Boş Ağaç</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card" style="background: linear-gradient(135deg, var(--bg-surface), var(--bg-pastel-rose));">
+              <h3 id="secFeedback">Dilek / Öneri ve Arkadaşına Öner</h3>
+              <div class="field">
+                <label id="lblWishLabel" for="wishText">Dilek veya Öneriniz (umitterzi@msn.com)</label>
+                <textarea id="wishText" placeholder="Uygulama için önerilerinizi veya dileklerinizi yazın..."></textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+                  <button class="btn btn-primary" id="btnSendWishMail">E-posta ile Gönder</button>
+                  <button class="btn" id="btnCopyWish">Metni Kopyala</button>
+                </div>
+              </div>
+              <div class="settings-row" style="margin-top:8px;">
+                <div>
+                  <strong id="lblRecommendTitle">Arkadaşına Öner</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);" id="lblRecommendDesc">NeseB aile ağacı uygulamasını sevdiklerinle paylaş</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-pastel-sky" id="btnShareApp">Paylaş</button>
+                  <button class="btn" id="btnCopyShareText">Davet Metnini Kopyala</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Ana Sekmeler">
+      <button id="tabTree" class="nav-tab active">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v5M6 8h12M6 8v4M12 8v4M18 8v4M6 16v4h12v-4"/></svg>
+        <span id="tabTreeLabel">Ağaç</span>
+      </button>
+      <button id="tabSettings" class="nav-tab">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span id="tabSettingsLabel">Ayarlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="brand-mark" style="width:42px;height:42px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v5M6 8h12M6 8v4M12 8v4M18 8v4M6 16v4h12v-4"/></svg>
+          </div>
+          <div>
+            <h2 id="welcomeTitle" class="modal-title">NeseB'e Hoş Geldiniz</h2>
+            <div style="font-size:0.8rem;color:var(--text-muted);" id="welcomeSub">Çevrimdışı, sade ve modern aile kuşağı uygulaması</div>
+          </div>
+        </div>
+        <button id="welcomeCloseX" class="icon-close" aria-label="Kapat">✕</button>
+      </div>
+
+      <p id="welcomeBody" style="margin:0 0 14px;font-size:0.92rem;line-height:1.5;color:var(--text-muted);">
+        Tüm kayıtlarınız tarayıcınızda güvenle saklanır. JSON ve GEDCOM içe/dışa aktarım, kişiye odaklanan soy görünümü, kuşak listesi, raporlama ve görsel dışa aktarım özelliklerini kullanabilirsiniz.
+      </p>
+
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="field" style="margin:0;">
+          <label id="wThemeLabel">Tema</label>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" id="wBtnLight" style="flex:1;">Açık</button>
+            <button type="button" class="btn" id="wBtnDark" style="flex:1;">Koyu</button>
+          </div>
+        </div>
+        <div class="field" style="margin:0;">
+          <label id="wLangLabel">Dil</label>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" id="wBtnTr" style="flex:1;">TR</button>
+            <button type="button" class="btn" id="wBtnEn" style="flex:1;">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-bottom:16px;cursor:pointer;">
+        <input type="checkbox" id="skipWelcomeCheckbox" />
+        <span id="skipWelcomeLabel">Sonraki açılışlarda karşılama ekranını atla</span>
+      </label>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-primary" id="startAppBtn">Uygulamaya Başla →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="personModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="personModalTitle" class="modal-title">Kişi Kartı</h2>
+        <button id="personModalClose" class="icon-close" aria-label="Kapat">✕</button>
+      </div>
+
+      <div id="personFocusToolbar" class="quick-link-bar" style="display:none;">
+        <button type="button" class="btn btn-primary" id="focusLineageBtn">◎ Üst &amp; Alt Soy Odağı</button>
+        <button type="button" class="btn btn-pastel-sage" id="focusAncestorsBtn">↑ Üst Soy</button>
+        <button type="button" class="btn btn-pastel-sky" id="focusDescendantsBtn">↓ Alt Soy</button>
+        <button type="button" class="btn" id="shareLineageBtn">⇪ Bu kişinin ailesini paylaş</button>
+      </div>
+
+      <div id="personQuickRelBar" class="quick-link-bar" style="display:none;">
+        <button type="button" class="btn" id="addMotherBtn">+ Anne Ekle</button>
+        <button type="button" class="btn" id="addFatherBtn">+ Baba Ekle</button>
+        <button type="button" class="btn" id="addSpouseBtn">+ Eş Ekle</button>
+        <button type="button" class="btn" id="addChildBtn">+ Çocuk Ekle</button>
+      </div>
+
+      <form id="personForm">
+        <input type="hidden" id="pId" />
+
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+          <div id="pAvatarPreview" class="avatar-circle other" style="width:68px;height:68px;font-size:1.35rem;">?</div>
+          <div style="flex:1;min-width:200px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnPickPhotoFile">Fotoğraf Seç</button>
+              <button type="button" class="btn btn-pastel-sky" id="btnCapturePhotoCam">Fotoğraf Çek</button>
+              <button type="button" class="btn" id="btnRemovePhoto" style="display:none;">Kaldır</button>
+            </div>
+            <input type="file" id="pPhotoFile" accept="image/*" style="display:none;" />
+            <input type="file" id="pPhotoCameraInput" accept="image/*" capture="environment" style="display:none;" />
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:5px;" id="photoHintText">Fotoğraf otomatik sıkıştırılarak kaydedilir.</div>
+          </div>
+        </div>
+
+        <div id="liveCameraBox" style="display:none;margin-bottom:12px;padding:10px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-strong);">
+          <video id="cameraVideo" autoplay playsinline style="width:100%;max-height:220px;border-radius:10px;background:#000;"></video>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="btn btn-primary" id="btnSnapPhoto">Çek ve Kullan</button>
+            <button type="button" class="btn" id="btnCloseCamera">Kamerayı Kapat</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="pFullName">Adı ve Soyadı *</label>
+            <input id="pFullName" type="text" required placeholder="Örn: Ayşe Yılmaz" />
+          </div>
+          <div class="field">
+            <label for="pGender">Cinsiyet</label>
+            <select id="pGender">
+              <option value="other">Belirtilmemiş</option>
+              <option value="female">Kadın</option>
+              <option value="male">Erkek</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="pBirthPlace">Memleket / Doğum Yeri</label>
+            <input id="pBirthPlace" type="text" placeholder="Örn: Trabzon / Of" />
+          </div>
+          <div class="field">
+            <label for="pBirthDate">Doğum Tarihi (GG.AA.YYYY, AA.YYYY veya ~YYYY)</label>
+            <div class="date-helper-row">
+              <input id="pBirthDate" type="text" placeholder="15.05.1975 veya ~1975" />
+              <button type="button" class="btn" data-date-target="pBirthDate" title="Tarih Yardımcısı">📅</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pDeathDate">Vefat Tarihi (Yaşıyorsa boş bırakın)</label>
+          <div class="date-helper-row">
+            <input id="pDeathDate" type="text" placeholder="20.11.2022 veya ~2020" />
+            <button type="button" class="btn" data-date-target="pDeathDate" title="Tarih Yardımcısı">📅</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600;font-size:0.9rem;"><input type="checkbox" id="pDeceased" style="width:auto;" /> Vefat etti (tarihi bilinmiyor)</label>
+        </div>
+
+        <div class="field">
+          <label for="pNote">Aile Hikayesi / Meslek / Kısa Not</label>
+          <textarea id="pNote" placeholder="Meslek, aile hikayesi, lakap veya önemli notlar..."></textarea>
+        </div>
+
+        <div id="existingRelationsBox" style="display:none;margin-bottom:14px;">
+          <label style="font-size:0.82rem;font-weight:700;color:var(--text-muted);">Mevcut Bağlantılar</label>
+          <div id="existingRelationsChips" class="relation-chips"></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button type="button" class="btn btn-danger" id="btnDeletePerson" style="display:none;">Kişiyi Sil</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button type="button" class="btn" id="btnCancelPersonForm">İptal</button>
+            <button type="submit" class="btn btn-primary" id="btnSavePerson">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="linkModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="linkModalTitle" class="modal-title">Akraba Bağla</h3>
+        <button id="linkModalClose" class="icon-close">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" id="tabLinkExisting" style="flex:1;">Mevcut Kişiden Seç</button>
+        <button type="button" class="btn" id="tabLinkNew" style="flex:1;">Yeni Kişi Oluştur</button>
+      </div>
+
+      <div id="panelLinkExisting">
+        <div class="field">
+          <label for="existingCandidateSelect">Kayıtlı Kişi Seçin</label>
+          <select id="existingCandidateSelect"></select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btnConfirmLinkExisting">Bağla</button>
+        </div>
+      </div>
+
+      <div id="panelLinkNew" style="display:none;">
+        <div class="field">
+          <label for="newRelName">Adı ve Soyadı *</label>
+          <input id="newRelName" type="text" placeholder="Ad Soyad" />
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="newRelGender">Cinsiyet</label>
+            <select id="newRelGender">
+              <option value="other">Belirtilmemiş</option>
+              <option value="female">Kadın</option>
+              <option value="male">Erkek</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newRelBirth">Doğum (GG.AA.YYYY / ~YYYY)</label>
+            <input id="newRelBirth" type="text" placeholder="01.01.1980 veya ~1980" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btnConfirmLinkNew">Oluştur ve Bağla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dateModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Tutarlı Tarih Şablonu</h3>
+        <button id="dateModalClose" class="icon-close">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="dhDay">Gün</label>
+          <select id="dhDay"></select>
+        </div>
+        <div class="field">
+          <label for="dhMonth">Ay</label>
+          <select id="dhMonth"></select>
+        </div>
+        <div class="field">
+          <label for="dhYear">Yıl</label>
+          <input id="dhYear" type="number" min="1000" max="2100" placeholder="1976" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="dhApprox">Yaklaşık / Tahmini?</label>
+        <select id="dhApprox">
+          <option value="exact">Tam Tarih (GG.AA.YYYY)</option>
+          <option value="yearOnly">Sadece Yıl (YYYY)</option>
+          <option value="approxYear">Yaklaşık Yıl (~YYYY)</option>
+          <option value="approxFull">Yaklaşık Tarih (~GG.AA.YYYY)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="btnClearDateField">Temizle</button>
+        <button type="button" class="btn btn-primary" id="btnApplyDateHelper">Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-head">
+        <h3 id="infoModalTitle" class="modal-title">Bilgi</h3>
+        <button id="infoModalClose" class="icon-close">✕</button>
+      </div>
+      <div id="infoModalBody"></div>
+      <div id="infoModalActions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <div id="print-area" style="display:none;"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'neseb_family_data_v1';
+      const PREFS_KEY = 'neseb_prefs_v1';
+      const BACKUP_KEY = 'neseb_backup_prev_v1';
+      const CORRUPT_KEY = 'neseb_corrupt_raw_v1';
+      const FEEDBACK_EMAIL = 'umitterzi@msn.com';
+
+      const i18n = {
+        tr: {
+          brandSub: 'Aile & Kuşak Ağacı',
+          searchPlaceholder: 'Ad, soyad veya memleket ara...',
+          modeTree: 'Ağaç',
+          modeList: 'Liste',
+          resetFocus: 'Tüm Ağaç',
+          tabTree: 'Ağaç',
+          tabSettings: 'Ayarlar',
+          listHeading: 'Kuşak Listesi',
+          genPrefix: '. Kuşak',
+          noNote: 'Not eklenmemiş',
+          living: 'Yaşıyor',
+          deceased: 'Vefat',
+          deceasedUnknown: 'Vefat (tarih yok)',
+          savedToast: 'Kaydedildi',
+          deletedToast: 'Kayıt silindi',
+          copiedToast: 'Panoya kopyalandı',
+          invalidDateToast: 'Geçerli bir tarih girin: GG.AA.YYYY, AA.YYYY, YYYY veya ~YYYY',
+          confirmTitle: 'Onay Gerekli',
+          confirmBtn: 'Evet, Onayla',
+          cancelBtn: 'İptal'
+        },
+        en: {
+          brandSub: 'Family & Generation Tree',
+          searchPlaceholder: 'Search name, surname, or birthplace...',
+          modeTree: 'Tree',
+          modeList: 'List',
+          resetFocus: 'Full Tree',
+          tabTree: 'Tree',
+          tabSettings: 'Settings',
+          listHeading: 'Generation List',
+          genPrefix: '. Gen',
+          noNote: 'No note added',
+          living: 'Living',
+          deceased: 'Deceased',
+          deceasedUnknown: 'Deceased (no date)',
+          savedToast: 'Saved',
+          deletedToast: 'Record deleted',
+          copiedToast: 'Copied to clipboard',
+          invalidDateToast: 'Enter a valid date: DD.MM.YYYY, MM.YYYY, YYYY or ~YYYY',
+          confirmTitle: 'Confirm Action',
+          confirmBtn: 'Yes, Confirm',
+          cancelBtn: 'Cancel'
+        }
+      };
+
+      const sampleFamily = [
+        {
+          id: 'p1',
+          name: 'Hüseyin Kaya',
+          gender: 'male',
+          birthPlace: 'Bursa / Mudanya',
+          birthDate: '12.04.1948',
+          deathDate: '03.09.2018',
+          note: 'Zeytinci ve aile büyüğü.',
+          photo: '',
+          parents: [],
+          spouses: ['p2'],
+          children: ['p3', 'p4']
+        },
+        {
+          id: 'p2',
+          name: 'Fatma Kaya',
+          gender: 'female',
+          birthPlace: 'Bursa',
+          birthDate: '25.07.1952',
+          deathDate: '',
+          note: 'Aile hikayelerini nesilden nesile aktardı.',
+          photo: '',
+          parents: [],
+          spouses: ['p1'],
+          children: ['p3', 'p4']
+        },
+        {
+          id: 'p3',
+          name: 'Ahmet Kaya',
+          gender: 'male',
+          birthPlace: 'Bursa',
+          birthDate: '18.02.1976',
+          deathDate: '',
+          note: 'Öğretmen.',
+          photo: '',
+          parents: ['p1', 'p2'],
+          spouses: ['p5'],
+          children: ['p6']
+        },
+        {
+          id: 'p5',
+          name: 'Zeynep Kaya',
+          gender: 'female',
+          birthPlace: 'İstanbul',
+          birthDate: '09.11.1979',
+          deathDate: '',
+          note: 'Mimar.',
+          photo: '',
+          parents: [],
+          spouses: ['p3'],
+          children: ['p6']
+        },
+        {
+          id: 'p4',
+          name: 'Merve Demir',
+          gender: 'female',
+          birthPlace: 'Bursa',
+          birthDate: '~1982',
+          deathDate: '',
+          note: 'Eczacı.',
+          photo: '',
+          parents: ['p1', 'p2'],
+          spouses: [],
+          children: []
+        },
+        {
+          id: 'p6',
+          name: 'Kerem Kaya',
+          gender: 'male',
+          birthPlace: 'İstanbul',
+          birthDate: '14.06.2008',
+          deathDate: '',
+          note: '3. kuşak temsilcisi.',
+          photo: '',
+          parents: ['p3', 'p5'],
+          spouses: [],
+          children: []
+        }
+      ];
+
+      let state = {
+        people: [],
+        prefs: {
+          theme: 'light',
+          lang: 'tr',
+          skipWelcome: false
+        },
+        viewMode: 'tree',
+        activeTab: 'tree',
+        zoom: 1,
+        panX: 40,
+        panY: 40,
+        focusedPersonId: null,
+        focusSubsetMode: 'lineage',
+        focusScope: 'siblings',
+        showAll: false,
+        focusHistory: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const T = (tr, en) => (state.prefs.lang === 'en' ? en : tr);
+
+      const EN_DICT = {"Aile & Kuşak Ağacı": "Family & Generation Tree", "Ad, soyad veya memleket ara...": "Search name, surname or birthplace...", "Temizle": "Clear", "Kuşak Listesi": "Generation List", "Rehber Raporu": "Guide Report", "Görünüm Modu": "View Mode", "Kuşak Ağacı": "Generation Tree", "Ağaç": "Tree", "Liste": "List", "Tüm Ağacı Göster": "Show Full Tree", "Tüm Ağaç": "Full Tree", "Yeni Kişi Ekle": "Add New Person", "Ortala": "Center", "Sığdır ve Ortala": "Fit & Center", "Uzaklaştır": "Zoom Out", "Görünüm ve Dil": "Appearance & Language", "Tema": "Theme", "Açık pastel veya koyu tema seçimi": "Choose light pastel or dark theme", "Açık": "Light", "Koyu": "Dark", "Karşılama Ekranı": "Welcome Screen", "Tanıtım penceresini tekrar aç": "Open the intro window again", "Karşılama Penceresi": "Welcome Window", "Raporlama, Yazdırma ve Görselleştirme": "Reports, Printing & Visuals", "Kuşak Rehberi Raporu": "Generation Guide Report", "Kuşaklara göre tam aile rehberi ve not dökümü": "Full family guide by generation, with notes", "Rehberi Aç": "Open Guide", "Tek Sayfa / Poster Yazdır": "Print Single Page / Poster", "Tarayıcı üzerinden düzenli kağıt çıktısı al": "Get a tidy paper printout from your browser", "Yazdır": "Print", "Görsel Olarak İndir": "Download as Image", "Kuşak ağacını SVG veya PNG görsel olarak kaydet": "Save the tree as an SVG or PNG image", "SVG İndir": "Download SVG", "PNG İndir": "Download PNG", "Yedekleme, GEDCOM ve Veri Kontrolü": "Backup, GEDCOM & Data Check", "JSON Yedek & İçe Aktar": "JSON Backup & Import", "Yerel verileri JSON olarak yedekle veya farklı JSON şemasından aktar": "Back up local data as JSON or import from another JSON schema", "JSON Yedek Al": "Download JSON Backup", "JSON Yükle": "Load JSON", "Standart .ged dosyası içe veya dışa aktar": "Import or export a standard .ged file", "GEDCOM İndir": "Download GEDCOM", "GEDCOM Yükle": "Load GEDCOM", "Kayıt Sağlık Kontrolü": "Record Health Check", "Eksik bilgi, tarih formatı veya bağ tutarsızlıklarını tara": "Scan for missing info, date formats or inconsistent links", "Veri Kontrolü": "Data Check", "Son Yedeği Geri Yükle": "Restore Last Backup", "İçe aktarma, örnek yükleme veya silme öncesi otomatik alınan son kopyaya dön": "Go back to the copy taken automatically before an import, sample load or delete", "Geri Yükle": "Restore", "Örnek Aile veya Boş Ağaç": "Sample Family or Empty Tree", "3 kuşaklı örnek aileye dön veya ağacı temizle": "Load the 3-generation sample family or clear the tree", "Örnek Aile": "Sample Family", "Boş Ağaç": "Empty Tree", "Dilek / Öneri ve Arkadaşına Öner": "Feedback & Share with a Friend", "Dilek veya Öneriniz (umitterzi@msn.com)": "Your Feedback or Suggestion (umitterzi@msn.com)", "Uygulama için önerilerinizi veya dileklerinizi yazın...": "Write your suggestions or wishes for the app...", "E-posta ile Gönder": "Send by Email", "Metni Kopyala": "Copy Text", "Arkadaşına Öner": "Recommend to a Friend", "NeseB aile ağacı uygulamasını sevdiklerinle paylaş": "Share the NeseB family tree app with your loved ones", "Paylaş": "Share", "Davet Metnini Kopyala": "Copy Invite Text", "Ana Sekmeler": "Main Tabs", "Ayarlar": "Settings", "NeseB'e Hoş Geldiniz": "Welcome to NeseB", "Çevrimdışı, sade ve modern aile kuşağı uygulaması": "An offline, simple and modern family generation app", "Kapat": "Close", "Tüm kayıtlarınız tarayıcınızda güvenle saklanır. JSON ve GEDCOM içe/dışa aktarım, kişiye odaklanan soy görünümü, kuşak listesi, raporlama ve görsel dışa aktarım özelliklerini kullanabilirsiniz.": "All your records are stored safely in your browser. You can use JSON and GEDCOM import/export, a person-focused lineage view, the generation list, reports and image export.", "Dil": "Language", "Sonraki açılışlarda karşılama ekranını atla": "Skip the welcome screen on next launches", "Uygulamaya Başla →": "Start the App →", "Kişi Kartı": "Person Card", "◎ Üst & Alt Soy Odağı": "◎ Focus: Ancestors & Descendants", "↑ Üst Soy": "↑ Ancestors", "↓ Alt Soy": "↓ Descendants", "+ Anne Ekle": "+ Add Mother", "+ Baba Ekle": "+ Add Father", "+ Eş Ekle": "+ Add Spouse", "+ Çocuk Ekle": "+ Add Child", "Fotoğraf Seç": "Choose Photo", "Fotoğraf Çek": "Take Photo", "Kaldır": "Remove", "Fotoğraf otomatik sıkıştırılarak kaydedilir.": "Photos are compressed automatically when saved.", "Çek ve Kullan": "Capture & Use", "Kamerayı Kapat": "Close Camera", "Adı ve Soyadı *": "Full Name *", "Örn: Ayşe Yılmaz": "e.g. Jane Smith", "Cinsiyet": "Gender", "Belirtilmemiş": "Not specified", "Kadın": "Female", "Erkek": "Male", "Memleket / Doğum Yeri": "Hometown / Birthplace", "Örn: Trabzon / Of": "e.g. Trabzon / Of", "Doğum Tarihi (GG.AA.YYYY, AA.YYYY veya ~YYYY)": "Birth Date (DD.MM.YYYY, MM.YYYY or ~YYYY)", "15.05.1975 veya ~1975": "15.05.1975 or ~1975", "Tarih Yardımcısı": "Date Helper", "Vefat Tarihi (Yaşıyorsa boş bırakın)": "Death Date (leave empty if living)", "20.11.2022 veya ~2020": "20.11.2022 or ~2020", "Vefat etti (tarihi bilinmiyor)": "Deceased (date unknown)", "Aile Hikayesi / Meslek / Kısa Not": "Family Story / Occupation / Short Note", "Meslek, aile hikayesi, lakap veya önemli notlar...": "Occupation, family story, nickname or important notes...", "Mevcut Bağlantılar": "Existing Links", "Kişiyi Sil": "Delete Person", "İptal": "Cancel", "Kaydet": "Save", "Akraba Bağla": "Link Relative", "Mevcut Kişiden Seç": "Choose Existing Person", "Yeni Kişi Oluştur": "Create New Person", "Kayıtlı Kişi Seçin": "Select a Saved Person", "Bağla": "Link", "Ad Soyad": "Full Name", "Doğum (GG.AA.YYYY / ~YYYY)": "Birth (DD.MM.YYYY / ~YYYY)", "01.01.1980 veya ~1980": "01.01.1980 or ~1980", "Oluştur ve Bağla": "Create & Link", "Tutarlı Tarih Şablonu": "Consistent Date Template", "Gün": "Day", "Ay": "Month", "Yıl": "Year", "Yaklaşık / Tahmini?": "Approximate / Estimated?", "Tam Tarih (GG.AA.YYYY)": "Full Date (DD.MM.YYYY)", "Sadece Yıl (YYYY)": "Year Only (YYYY)", "Yaklaşık Yıl (~YYYY)": "Approximate Year (~YYYY)", "Yaklaşık Tarih (~GG.AA.YYYY)": "Approximate Date (~DD.MM.YYYY)", "Uygula": "Apply", "Bilgi": "Info", "Geri": "Back", "Soy": "Lineage", "+ Kardeş": "+ Siblings", "Geniş Aile": "Extended Family", "Yalnızca üst ve alt soy": "Ancestors and descendants only", "Soy + kardeşler": "Lineage + siblings", "Amca, hala, dayı ve kuzenler dahil": "Includes aunts, uncles and cousins", "Önceki kişiye dön": "Back to previous person", "Kapsam": "Scope", "⇪ Bu kişinin ailesini paylaş": "⇪ Share this person’s family"};
+      const _origText = new WeakMap();
+      const DYN_SEL = '#treeStage,#generationSections,#infoModal,#searchResults,#existingRelationsChips,#toast,#print-area,#personModalTitle,#existingCandidateSelect,#dhMonth,#dhDay,script,style';
+      function translateStatic() {
+        const en = state.prefs.lang === 'en';
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        let n;
+        while ((n = w.nextNode())) nodes.push(n);
+        nodes.forEach((node) => {
+          if (node.parentElement && node.parentElement.closest(DYN_SEL)) return;
+          if (en) {
+            if (_origText.has(node)) return;
+            const k = node.nodeValue.replace(/\s+/g, ' ').trim();
+            if (k && EN_DICT[k]) { _origText.set(node, node.nodeValue); node.nodeValue = EN_DICT[k]; }
+          } else if (_origText.has(node)) {
+            node.nodeValue = _origText.get(node);
+            _origText.delete(node);
+          }
+        });
+        document.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => {
+          if (el.closest(DYN_SEL)) return;
+          ['placeholder', 'title', 'aria-label'].forEach((a) => {
+            const key = 'data-tr-' + a;
+            const v = el.getAttribute(a);
+            if (v === null) return;
+            if (en) {
+              if (!el.hasAttribute(key) && EN_DICT[v]) { el.setAttribute(key, v); el.setAttribute(a, EN_DICT[v]); }
+            } else if (el.hasAttribute(key)) {
+              el.setAttribute(a, el.getAttribute(key));
+              el.removeAttribute(key);
+            }
+          });
+        });
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      const TR_MONTHS = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+      const EN_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      function monthFromName(w) {
+        w = String(w).toLocaleLowerCase('tr').replace(/\.$/, '');
+        if (w.length < 3) return 0;
+        let i = TR_MONTHS.findIndex((m) => m.startsWith(w) || w.startsWith(m));
+        if (i < 0) i = EN_MONTHS.indexOf(w.slice(0, 3));
+        return i < 0 ? 0 : i + 1;
+      }
+
+      function normalizeDateInput(raw) {
+        if (raw === null || raw === undefined) return { valid: true, value: '' };
+        let s = String(raw).trim();
+        if (!s) return { valid: true, value: '' };
+        let approx = false;
+        const am = s.match(/^(~|c\.?\s|ca\.?\s|yak\.?\s?|abt\.?\s|about\s|circa\s)\s*/i);
+        if (am) { approx = true; s = s.slice(am[0].length).trim(); }
+        const pre = approx ? '~' : '';
+        const bad = { valid: false, value: raw };
+        const pad = (n) => String(n).padStart(2, '0');
+        const okY = (y) => y >= 1000 && y <= 2100;
+        const full = (d, mo, y) => {
+          if (!okY(y) || mo < 1 || mo > 12 || d < 1 || d > new Date(y, mo, 0).getDate()) return bad;
+          return { valid: true, value: `${pre}${pad(d)}.${pad(mo)}.${y}` };
+        };
+        const monthYear = (mo, y) => (okY(y) && mo >= 1 && mo <= 12) ? { valid: true, value: `${pre}${pad(mo)}.${y}` } : bad;
+        let m;
+        if ((m = s.match(/^(\d{4})$/))) return okY(+m[1]) ? { valid: true, value: pre + m[1] } : bad;
+        if ((m = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/))) return full(+m[3], +m[2], +m[1]);
+        if ((m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/))) return full(+m[1], +m[2], +m[3]);
+        if ((m = s.match(/^(\d{1,2})[./-](\d{4})$/))) return monthYear(+m[1], +m[2]);
+        if ((m = s.match(/^(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü.]+)\s+(\d{4})$/))) {
+          const mo = monthFromName(m[2]);
+          return mo ? full(+m[1], mo, +m[3]) : bad;
+        }
+        if ((m = s.match(/^([A-Za-zÇĞİÖŞÜçğıöşü.]+)\s+(\d{4})$/))) {
+          const mo = monthFromName(m[1]);
+          return mo ? monthYear(mo, +m[2]) : bad;
+        }
+        return bad;
+      }
+
+      function extractYear(dateStr) {
+        if (!dateStr) return null;
+        const m = String(dateStr).match(/(\d{4})/);
+        return m ? parseInt(m[1], 10) : null;
+      }
+
+      function calcAge(b) {
+        const now = new Date();
+        const m = String(b).match(/(\d{2})\.(\d{2})\.(\d{4})/);
+        if (m) {
+          let a = now.getFullYear() - (+m[3]);
+          if (now < new Date(now.getFullYear(), +m[2] - 1, +m[1])) a--;
+          return a;
+        }
+        const y = extractYear(b);
+        return y ? now.getFullYear() - y : null;
+      }
+
+      function formatLifespan(person) {
+        const t = i18n[state.prefs.lang];
+        const b = person.birthDate || '';
+        const d = person.deathDate || '';
+        if (b && d) return `${b} — ${d}`;
+        if (!b && d) return `${t.deceased}: ${d}`;
+        if (person.deceased) return b ? `${b} — ${t.deceased}` : t.deceased;
+        if (b) {
+          const age = calcAge(b);
+          if (age !== null && age > 110) return `${b} — ${t.deceasedUnknown}`;
+          const ageStr = age !== null && age >= 0 ? ` (${age})` : '';
+          return `${b} — ${t.living}${ageStr}`;
+        }
+        return '';
+      }
+
+      function getInitials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '?';
+        if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase('tr');
+        return (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('tr');
+      }
+
+      function applyThemeAndLang() {
+        document.documentElement.setAttribute('data-theme', state.prefs.theme);
+        document.documentElement.setAttribute('lang', state.prefs.lang);
+        const t = i18n[state.prefs.lang];
+        $('brandSubText').textContent = t.brandSub;
+        $('searchInput').placeholder = t.searchPlaceholder;
+        $('labelModeTree').textContent = t.modeTree;
+        $('labelModeList').textContent = t.modeList;
+        $('labelResetFocus').textContent = t.resetFocus;
+        $('tabTreeLabel').textContent = t.tabTree;
+        $('tabSettingsLabel').textContent = t.tabSettings;
+        $('listHeadingText').textContent = t.listHeading;
+        translateStatic();
+      }
+
+      function savePrefs() {
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify(state.prefs)); } catch (_) {}
+      }
+
+      function savePeople() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people));
+          return true;
+        } catch (e) {
+          state._saveFailed = true;
+          setTimeout(() => { state._saveFailed = false; }, 50);
+          showToast(T('Kaydedilemedi: depolama dolu. Lütfen JSON yedek alın.', 'Could not save: storage is full. Please download a JSON backup.'));
+          return false;
+        }
+      }
+
+      function snapshotBackup() {
+        try {
+          localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), people: state.people }));
+        } catch (_) {}
+      }
+
+      function restoreBackup() {
+        let data = null;
+        try { data = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (_) {}
+        if (!data || !Array.isArray(data.people) || !data.people.length) {
+          showToast(T('Geri yüklenecek yedek bulunamadı', 'No backup found to restore'));
+          return;
+        }
+        const when = new Date(data.at).toLocaleString(state.prefs.lang === 'en' ? 'en-US' : 'tr-TR');
+        customConfirm(T(`${when} tarihli yedek (${data.people.length} kişi) geri yüklensin mi? Mevcut kayıtlar yedeğe alınır.`,
+          `Restore the backup from ${when} (${data.people.length} people)? Current records will be saved as the new backup.`), () => {
+          const current = state.people;
+          state.people = data.people;
+          resetFocusState();
+          ensureConsistency();
+          savePeople();
+          try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), people: current })); } catch (_) {}
+          renderAll();
+          showToast(T('Yedek geri yüklendi', 'Backup restored'));
+        });
+      }
+
+      function ensureConsistency() {
+        const map = new Map();
+        state.people.forEach((p) => {
+          p.parents = Array.from(new Set((p.parents || []).filter(Boolean)));
+          p.spouses = Array.from(new Set((p.spouses || []).filter(Boolean)));
+          p.children = Array.from(new Set((p.children || []).filter(Boolean)));
+          p.photo = safePhoto(p.photo);
+          map.set(p.id, p);
+        });
+
+        map.forEach((p) => {
+          p.parents = p.parents.filter((id) => id !== p.id && map.has(id));
+          p.spouses = p.spouses.filter((id) => id !== p.id && map.has(id));
+          p.children = p.children.filter((id) => id !== p.id && map.has(id));
+        });
+
+        map.forEach((p) => {
+          p.children.forEach((cid) => {
+            const child = map.get(cid);
+            if (child && !child.parents.includes(p.id)) child.parents.push(p.id);
+          });
+          p.parents.forEach((pid) => {
+            const parent = map.get(pid);
+            if (parent && !parent.children.includes(p.id)) parent.children.push(p.id);
+          });
+          p.spouses.forEach((sid) => {
+            const spouse = map.get(sid);
+            if (spouse && !spouse.spouses.includes(p.id)) spouse.spouses.push(p.id);
+          });
+        });
+      }
+
+      function isAncestorOf(ancId, descId) {
+        const map = new Map(state.people.map((p) => [p.id, p]));
+        const seen = new Set();
+        const stack = [...((map.get(descId) || {}).parents || [])];
+        while (stack.length) {
+          const id = stack.pop();
+          if (id === ancId) return true;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const p = map.get(id);
+          if (p) stack.push(...(p.parents || []));
+        }
+        return false;
+      }
+
+      function canLink(aId, bId, type) {
+        if (!aId || !bId || aId === bId) return false;
+        const a = state.people.find((p) => p.id === aId);
+        const b = state.people.find((p) => p.id === bId);
+        if (!a || !b) return false;
+        if (type === 'parent') {
+          if (a.parents.includes(b.id) || a.spouses.includes(b.id) || a.parents.length >= 2) return false;
+          return !isAncestorOf(a.id, b.id);
+        }
+        if (type === 'child') {
+          if (a.children.includes(b.id) || a.spouses.includes(b.id) || b.parents.length >= 2) return false;
+          return !isAncestorOf(b.id, a.id);
+        }
+        if (type === 'spouse') {
+          if (a.spouses.includes(b.id) || a.parents.includes(b.id) || a.children.includes(b.id)) return false;
+          return !isAncestorOf(a.id, b.id) && !isAncestorOf(b.id, a.id);
+        }
+        return true;
+      }
+
+      function linkPeople(personAId, personBId, relationType) {
+        if (!canLink(personAId, personBId, relationType)) return false;
+        const map = new Map(state.people.map((p) => [p.id, p]));
+        const a = map.get(personAId);
+        const b = map.get(personBId);
+        if (relationType === 'parent') {
+          if (!a.parents.includes(b.id)) a.parents.push(b.id);
+          if (!b.children.includes(a.id)) b.children.push(a.id);
+        } else if (relationType === 'child') {
+          if (!a.children.includes(b.id)) a.children.push(b.id);
+          if (!b.parents.includes(a.id)) b.parents.push(a.id);
+        } else if (relationType === 'spouse') {
+          if (!a.spouses.includes(b.id)) a.spouses.push(b.id);
+          if (!b.spouses.includes(a.id)) b.spouses.push(a.id);
+        }
+        ensureConsistency();
+        savePeople();
+        return true;
+      }
+
+      function unlinkPeople(personAId, personBId, relationType) {
+        const map = new Map(state.people.map((p) => [p.id, p]));
+        const a = map.get(personAId);
+        const b = map.get(personBId);
+        if (!a || !b) return;
+
+        if (relationType === 'parent') {
+          a.parents = a.parents.filter((x) => x !== b.id);
+          b.children = b.children.filter((x) => x !== a.id);
+        } else if (relationType === 'child') {
+          a.children = a.children.filter((x) => x !== b.id);
+          b.parents = b.parents.filter((x) => x !== a.id);
+        } else if (relationType === 'spouse') {
+          a.spouses = a.spouses.filter((x) => x !== b.id);
+          b.spouses = b.spouses.filter((x) => x !== a.id);
+        }
+        savePeople();
+      }
+
+      function customConfirm(message, onYes) {
+        const t = i18n[state.prefs.lang];
+        $('infoModalTitle').textContent = t.confirmTitle;
+        $('infoModalBody').innerHTML = `<p style="margin:0;line-height:1.5;">${escapeHtml(message)}</p>`;
+        $('infoModalActions').innerHTML = `
+          <button type="button" class="btn" id="cfmCancel">${t.cancelBtn}</button>
+          <button type="button" class="btn btn-danger" id="cfmOk">${t.confirmBtn}</button>
+        `;
+        openModal('infoModal');
+        $('cfmCancel').onclick = () => closeModal('infoModal');
+        $('cfmOk').onclick = () => {
+          closeModal('infoModal');
+          onYes();
+        };
+      }
+
+      function deletePerson(id) {
+        const target = state.people.find((p) => p.id === id);
+        if (!target) return;
+        customConfirm(T(`"${target.name}" kaydı ve tüm bağlantıları silinsin mi?`, `Delete "${target.name}" and all of their links?`), () => {
+          snapshotBackup();
+          state.people = state.people.filter((p) => p.id !== id);
+          state.people.forEach((p) => {
+            p.parents = (p.parents || []).filter((x) => x !== id);
+            p.spouses = (p.spouses || []).filter((x) => x !== id);
+            p.children = (p.children || []).filter((x) => x !== id);
+          });
+          if (state.focusedPersonId === id) {
+            resetFocusState();
+          }
+          savePeople();
+          closeModal('personModal');
+          renderAll();
+          showToast(i18n[state.prefs.lang].deletedToast);
+        });
+      }
+
+      // Compute generation levels relative to focusedPersonId when active so:
+      // - Focused person and spouse sit on row 0 (after normalization).
+      // - Parents sit 1 row above, father's parents / mother's parents sit 2 rows above, etc.
+      // - Children sit 1 row below, grandchildren sit 2 rows below, etc.
+      function computeGenerations(peopleList) {
+        const map = new Map(peopleList.map((p) => [p.id, p]));
+        const genMap = new Map();
+
+        if (!peopleList.length) {
+          return { genMap, groups: new Map(), sortedGens: [] };
+        }
+
+        const bfs = (anchorId) => {
+          const comp = new Map([[anchorId, 0]]);
+          const queue = [anchorId];
+          while (queue.length) {
+            const id = queue.shift();
+            const cur = map.get(id);
+            const g = comp.get(id);
+            (cur.spouses || []).forEach((sid) => {
+              if (map.has(sid) && !comp.has(sid) && !genMap.has(sid)) { comp.set(sid, g); queue.push(sid); }
+            });
+            (cur.parents || []).forEach((pid) => {
+              if (map.has(pid) && !comp.has(pid) && !genMap.has(pid)) { comp.set(pid, g - 1); queue.push(pid); }
+            });
+            (cur.children || []).forEach((cid) => {
+              if (map.has(cid) && !comp.has(cid) && !genMap.has(cid)) { comp.set(cid, g + 1); queue.push(cid); }
+            });
+          }
+          let min = Infinity;
+          comp.forEach((v) => { if (v < min) min = v; });
+          comp.forEach((v, k) => genMap.set(k, v - min));
+        };
+
+        const focus = state.focusedPersonId && map.has(state.focusedPersonId) ? state.focusedPersonId : null;
+        bfs(focus || peopleList[0].id);
+        peopleList.forEach((p) => { if (!genMap.has(p.id)) bfs(p.id); });
+
+        const groups = new Map();
+        peopleList.forEach((p) => {
+          const g = genMap.get(p.id) || 0;
+          if (!groups.has(g)) groups.set(g, []);
+          groups.get(g).push(p);
+        });
+
+        const sortedGens = Array.from(groups.keys()).sort((a, b) => a - b);
+        return { genMap, groups, sortedGens };
+      }
+
+      // Dynamic focus filter:
+      // - Selected person + spouse(s)
+      // - Direct ancestors (parents, grandparents, great-grandparents...)
+      // - Direct descendants (children, grandchildren, great-grandchildren...)
+      function resetFocusState() {
+        state.focusedPersonId = null;
+        state.focusSubsetMode = 'lineage';
+        state.showAll = false;
+        state.focusHistory = [];
+        state.prefs.focusId = null;
+      }
+
+      function ensureFocus() {
+        if (state.focusedPersonId && state.people.some((p) => p.id === state.focusedPersonId)) return;
+        const saved = state.prefs.focusId;
+        if (saved && state.people.some((p) => p.id === saved)) state.focusedPersonId = saved;
+        else state.focusedPersonId = state.people[0] ? state.people[0].id : null;
+      }
+
+      function computeVisibleSet(rootId, mode, scope) {
+        const map = new Map(state.people.map((p) => [p.id, p]));
+        const root = map.get(rootId);
+        const kept = new Set();
+        if (!root) return kept;
+        kept.add(root.id);
+        const addSp = (p) => (p.spouses || []).forEach((sid) => { if (map.has(sid)) kept.add(sid); });
+        addSp(root);
+
+        const up = mode === 'lineage' || mode === 'ancestors';
+        const down = mode === 'lineage' || mode === 'descendants';
+
+        if (up) {
+          const q = [root.id];
+          while (q.length) {
+            const cur = map.get(q.shift());
+            if (!cur) continue;
+            (cur.parents || []).forEach((pid) => {
+              if (map.has(pid) && !kept.has(pid)) { kept.add(pid); q.push(pid); }
+            });
+          }
+        }
+
+        const descend = (startId) => {
+          const q = [startId];
+          const seen = new Set([startId]);
+          while (q.length) {
+            const cur = map.get(q.shift());
+            if (!cur) continue;
+            (cur.children || []).forEach((cid) => {
+              if (map.has(cid) && !seen.has(cid)) {
+                seen.add(cid);
+                kept.add(cid);
+                addSp(map.get(cid));
+                q.push(cid);
+              }
+            });
+          }
+        };
+        if (down) descend(root.id);
+
+        if (mode === 'lineage' && scope !== 'narrow') {
+          (root.parents || []).forEach((pid) => {
+            const par = map.get(pid);
+            if (!par) return;
+            (par.children || []).forEach((cid) => {
+              if (map.has(cid) && cid !== root.id) { kept.add(cid); addSp(map.get(cid)); }
+            });
+          });
+          if (scope === 'extended') {
+            const gps = new Set();
+            (root.parents || []).forEach((pid) => {
+              const par = map.get(pid);
+              ((par && par.parents) || []).forEach((g) => { if (map.has(g)) gps.add(g); });
+            });
+            const starts = gps.size ? [...gps] : (root.parents || []).filter((id) => map.has(id));
+            starts.forEach((g) => descend(g));
+          }
+        }
+        return kept;
+      }
+
+      function getFilteredPeopleForTree() {
+        ensureFocus();
+        if (state.showAll || !state.focusedPersonId) return state.people;
+        const kept = computeVisibleSet(state.focusedPersonId, state.focusSubsetMode || 'lineage', state.focusScope);
+        return state.people.filter((p) => kept.has(p.id));
+      }
+
+      function rerenderBoard() {
+        if (state.viewMode === 'tree') renderTreeView();
+        else renderGenerationList();
+        updateFocusUi();
+      }
+
+      function setFocus(id, opts = {}) {
+        if (!id || !state.people.some((p) => p.id === id)) return;
+        if (opts.push !== false && state.focusedPersonId && state.focusedPersonId !== id) {
+          state.focusHistory.push(state.focusedPersonId);
+          if (state.focusHistory.length > 30) state.focusHistory.shift();
+        }
+        state.focusedPersonId = id;
+        state.focusSubsetMode = opts.mode || 'lineage';
+        state.showAll = false;
+        state.prefs.focusId = id;
+        savePrefs();
+        rerenderBoard();
+        if (state.viewMode === 'tree') centerOnFocus(true);
+      }
+
+      function updateFocusUi() {
+        const back = $('btnFocusBack');
+        if (back) back.classList.toggle('visible', state.focusHistory.length > 0);
+        document.querySelectorAll('#scopeGroup [data-scope]').forEach((b) => {
+          b.classList.toggle('active', !state.showAll && state.focusSubsetMode === 'lineage' && state.focusScope === b.dataset.scope);
+        });
+        const rb = $('btnResetFocus');
+        rb.classList.add('visible');
+        $('labelResetFocus').textContent = state.showAll ? T('Odağa Dön', 'Back to Focus') : T('Tüm Ağaç', 'Full Tree');
+      }
+
+      function centerOnFocus(animate) {
+        const card = document.querySelector('#treeNodesLayer .person-card.focused');
+        const vp = $('treeViewport');
+        const r = vp.getBoundingClientRect();
+        if (!card || !r.width) { centerTree(); return; }
+        const cx = parseFloat(card.style.left) + parseFloat(card.style.width) / 2;
+        const cy = parseFloat(card.style.top) + 58;
+        state.panX = r.width / 2 - cx * state.zoom;
+        state.panY = r.height / 2 - cy * state.zoom;
+        const st = $('treeStage');
+        if (animate) {
+          st.style.transition = 'transform .35s ease';
+          setTimeout(() => { st.style.transition = ''; }, 420);
+        }
+        updateStageTransform();
+      }
+
+      function shareLineage(id) {
+        const p = state.people.find((x) => x.id === id);
+        if (!p) return;
+        const kept = computeVisibleSet(id, 'lineage', state.focusScope);
+        const subset = state.people
+          .filter((x) => kept.has(x.id))
+          .map((x) => ({
+            ...x,
+            parents: (x.parents || []).filter((i) => kept.has(i)),
+            spouses: (x.spouses || []).filter((i) => kept.has(i)),
+            children: (x.children || []).filter((i) => kept.has(i))
+          }))
+          .sort((a, b) => (b.id === id) - (a.id === id));
+        const payload = { app: 'NeseB', exportedAt: new Date().toISOString(), people: subset };
+        const safe = fold(p.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kisi';
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), `neseb-${safe}-ailesi.json`);
+        showToast(T(`${subset.length} kişilik aile dosyası hazırlandı`, `Family file ready (${subset.length} people)`));
+      }
+
+      function orderSpouseChain(start, byId, visited) {
+        const comp = [];
+        const seen = new Set([start.id]);
+        const q = [start];
+        while (q.length) {
+          const c = q.shift();
+          comp.push(c);
+          (c.spouses || []).forEach((sid) => {
+            if (byId.has(sid) && !seen.has(sid) && !visited.has(sid)) { seen.add(sid); q.push(byId.get(sid)); }
+          });
+        }
+        comp.forEach((c) => visited.add(c.id));
+        if (comp.length < 2) return comp;
+        const inComp = new Set(comp.map((c) => c.id));
+        const nb = (c) => (c.spouses || []).filter((id) => inComp.has(id));
+        const yr = (c) => extractYear(c.birthDate) ?? 9999;
+        const ends = comp.filter((c) => nb(c).length === 1).sort((a, b) => yr(a) - yr(b));
+        let cur = ends[0] || comp.slice().sort((a, b) => yr(a) - yr(b))[0];
+        const order = [];
+        const used = new Set();
+        while (cur && !used.has(cur.id)) {
+          order.push(cur);
+          used.add(cur.id);
+          cur = nb(cur).map((id) => byId.get(id)).find((x) => x && !used.has(x.id));
+        }
+        comp.forEach((c) => { if (!used.has(c.id)) order.push(c); });
+        return order;
+      }
+
+      function computeKinshipLabel(t) {
+        if (!state.focusedPersonId || state.focusedPersonId === t.id) return '';
+        const map = new Map(state.people.map((p) => [p.id, p]));
+        const f = map.get(state.focusedPersonId);
+        if (!f) return '';
+        const has = (arr, id) => (arr || []).includes(id);
+        if (has(f.spouses, t.id)) return T('Eş', 'Spouse');
+        if (has(f.parents, t.id)) return T('Ebeveyn', 'Parent');
+        if (has(f.children, t.id)) return T('Çocuk', 'Child');
+        const par = (f.parents || []).map((id) => map.get(id)).filter(Boolean);
+        if (par.some((p) => has(p.children, t.id))) return T('Kardeş', 'Sibling');
+        const gps = par.flatMap((p) => p.parents || []);
+        if (has(gps, t.id)) return T('Büyükanne / Büyükbaba', 'Grandparent');
+        const uncles = gps.map((g) => map.get(g)).filter(Boolean).flatMap((g) => g.children || []).filter((id) => !has(f.parents, id));
+        if (has(uncles, t.id)) return T('Amca / Hala / Dayı / Teyze', 'Aunt / Uncle');
+        if ((t.parents || []).some((pid) => has(uncles, pid))) return T('Kuzen', 'Cousin');
+        const sibs = par.flatMap((p) => p.children || []).filter((id) => id !== f.id);
+        if ((t.parents || []).some((pid) => has(sibs, pid))) return T('Yeğen', 'Niece / Nephew');
+        const kids = f.children || [];
+        if (kids.some((cid) => has((map.get(cid) || {}).children, t.id))) return T('Torun', 'Grandchild');
+        return '';
+      }
+
+      function renderTreeView() {
+        const visiblePeople = getFilteredPeopleForTree();
+        const { groups, sortedGens } = computeGenerations(visiblePeople);
+
+        const isMobile = window.innerWidth <= 600;
+        const cardW = isMobile ? 152 : 176;
+        const cardH = 116;
+        const spouseGap = isMobile ? 54 : 82;
+        const branchGap = isMobile ? 104 : 176;
+        const gapY = isMobile ? 168 : 182;
+        const padX = 72;
+        const padY = 68;
+
+        const positions = new Map();
+        const anchorXMap = new Map();
+        const unitOf = new Map();
+        let maxRowWidth = 0;
+
+        sortedGens.forEach((gen, rowIdx) => {
+          const list = groups.get(gen) || [];
+          const byId = new Map(list.map((p) => [p.id, p]));
+          const visited = new Set();
+          const units = [];
+
+          list.forEach((p) => {
+            if (visited.has(p.id)) return;
+            const couple = orderSpouseChain(p, byId, visited);
+
+            const childCenters = [];
+            couple.forEach((member) => {
+              (member.children || []).forEach((cid) => {
+                if (anchorXMap.has(cid)) childCenters.push(anchorXMap.get(cid));
+              });
+            });
+
+            const parentCenters = [];
+            couple.forEach((member) => {
+              (member.parents || []).forEach((pid) => {
+                if (anchorXMap.has(pid)) parentCenters.push(anchorXMap.get(pid));
+              });
+            });
+
+            const unitWidth = couple.length * cardW + (couple.length - 1) * spouseGap;
+            const desiredCenter = childCenters.length
+              ? childCenters.reduce((a, b) => a + b, 0) / childCenters.length
+              : (parentCenters.length
+                ? parentCenters.reduce((a, b) => a + b, 0) / parentCenters.length
+                : null);
+
+            const blood = couple.find((m) => (m.parents || []).some((pid) => anchorXMap.has(pid))) || couple[0];
+            units.push({ couple, unitWidth, desiredCenter, sortYear: extractYear(blood.birthDate) });
+          });
+
+          units.sort((a, b) => {
+            if (a.desiredCenter !== null && b.desiredCenter !== null) {
+              const dd = a.desiredCenter - b.desiredCenter;
+              if (Math.abs(dd) > 0.5) return dd;
+              return ((a.sortYear ?? 9999) - (b.sortYear ?? 9999)) || (a.couple[0]?.name || '').localeCompare(b.couple[0]?.name || '', 'tr');
+            }
+            if (a.desiredCenter !== null) return -1;
+            if (b.desiredCenter !== null) return 1;
+            return (a.couple[0]?.name || '').localeCompare(b.couple[0]?.name || '', 'tr');
+          });
+
+          const y = padY + rowIdx * (cardH + gapY);
+          let cursorX = padX;
+
+          units.forEach((u, uIdx) => {
+            if (uIdx > 0) {
+              cursorX += branchGap;
+            }
+
+            if (u.desiredCenter !== null) {
+              const centeredStart = u.desiredCenter - u.unitWidth / 2;
+              if (centeredStart > cursorX) {
+                cursorX = centeredStart;
+              }
+            }
+
+            u.couple.forEach((person, mIdx) => {
+              const px = cursorX + mIdx * (cardW + spouseGap);
+              positions.set(person.id, { x: px, y, w: cardW, h: cardH });
+              unitOf.set(person.id, { u: `${rowIdx}_${uIdx}`, i: mIdx });
+              anchorXMap.set(person.id, px + cardW / 2);
+            });
+
+            cursorX += u.unitWidth;
+          });
+
+          if (cursorX + padX > maxRowWidth) {
+            maxRowWidth = cursorX + padX;
+          }
+        });
+
+        const totalH = padY * 2 + sortedGens.length * cardH + Math.max(0, sortedGens.length - 1) * gapY;
+        const stageW = Math.max(maxRowWidth, 460);
+        const stageH = Math.max(totalH, 360);
+
+        const stage = $('treeStage');
+        stage.style.width = `${stageW}px`;
+        stage.style.height = `${stageH}px`;
+
+        const nodesLayer = $('treeNodesLayer');
+        nodesLayer.innerHTML = '';
+
+        visiblePeople.forEach((p) => {
+          const pos = positions.get(p.id);
+          if (!pos) return;
+          const card = document.createElement('div');
+          card.className = `person-card gender-${p.gender || 'other'}${state.focusedPersonId === p.id ? ' focused' : ''}`;
+          card.style.left = `${pos.x}px`;
+          card.style.top = `${pos.y}px`;
+          card.style.width = `${pos.w}px`;
+          card.dataset.id = p.id;
+
+          const avatarHtml = p.photo
+            ? `<img src="${p.photo}" alt="${escapeHtml(p.name)}" />`
+            : escapeHtml(getInitials(p.name));
+
+          const life = formatLifespan(p);
+          const metaText = [p.birthPlace, life].filter(Boolean).join(' • ');
+          const kin = computeKinshipLabel(p);
+
+          card.innerHTML = `
+            <button type="button" class="card-edit-btn" title="${T('Düzenle', 'Edit')}" aria-label="${T('Düzenle', 'Edit')}">✎</button>
+            <div class="avatar-circle ${p.gender || 'other'}">${avatarHtml}</div>
+            <div class="card-name">${escapeHtml(p.name)}</div>
+            ${metaText ? `<div class="card-meta">${escapeHtml(metaText)}</div>` : ''}
+            ${kin ? `<span class="card-rel-badge">${escapeHtml(kin)}</span>` : ''}
+          `;
+
+          card.querySelector('.card-edit-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openPersonModal(p.id);
+          });
+          card.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (state.focusedPersonId === p.id && !state.showAll) openPersonModal(p.id);
+            else setFocus(p.id);
+          });
+
+          nodesLayer.appendChild(card);
+        });
+
+        const svg = $('treeSvg');
+        svg.setAttribute('width', stageW);
+        svg.setAttribute('height', stageH);
+        svg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
+
+        const paths = [];
+        const drawnSpouses = new Set();
+        const heartPos = new Map();
+        const heartSvg = (hx, hy) => `
+              <g transform="translate(${hx}, ${hy})">
+                <circle r="9" fill="var(--bg-surface)" stroke="var(--line-spouse)" stroke-width="1.6" />
+                <path d="M0 3.4 C-3.6 0.8 -4.8 -2.2 -2.3 -3.5 C-0.9 -4.2 0 -3 0 -2.2 C0 -3 0.9 -4.2 2.3 -3.5 C4.8 -2.2 3.6 0.8 0 3.4 Z" fill="var(--line-spouse)" />
+              </g>`;
+
+        visiblePeople.forEach((p) => {
+          const pPos = positions.get(p.id);
+          if (!pPos) return;
+
+          (p.spouses || []).forEach((sid) => {
+            const sPos = positions.get(sid);
+            if (!sPos) return;
+            const pairKey = [p.id, sid].sort().join('--');
+            if (drawnSpouses.has(pairKey)) return;
+            drawnSpouses.add(pairKey);
+
+            const ua = unitOf.get(p.id);
+            const ub = unitOf.get(sid);
+            if (ua && ub && ua.u === ub.u && Math.abs(ua.i - ub.i) > 1) {
+              const bottom = pPos.y + pPos.h;
+              const ey = bottom + 14;
+              const ax = pPos.x + pPos.w / 2;
+              const bx = sPos.x + sPos.w / 2;
+              const hx = (ax + bx) / 2;
+              paths.push(`<path d="M ${ax} ${bottom} L ${ax} ${ey} L ${bx} ${ey} L ${bx} ${bottom}" stroke="var(--line-spouse)" stroke-width="2.4" fill="none" />`);
+              paths.push(heartSvg(hx, ey));
+              heartPos.set(pairKey, { x: hx, y: ey + 9 });
+              return;
+            }
+
+            const leftPos = pPos.x < sPos.x ? pPos : sPos;
+            const rightPos = pPos.x < sPos.x ? sPos : pPos;
+            const midY = leftPos.y + leftPos.h * 0.52;
+            const x1 = leftPos.x + leftPos.w;
+            const x2 = rightPos.x;
+            const cx = (x1 + x2) / 2;
+
+            paths.push(`<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--line-spouse)" stroke-width="2.4" />`);
+            paths.push(heartSvg(cx, midY));
+            heartPos.set(pairKey, { x: cx, y: midY + 9 });
+          });
+        });
+
+        const familyUnits = [];
+        const familyUnitByKey = new Map();
+
+        visiblePeople.forEach((ch) => {
+          if (!positions.has(ch.id)) return;
+          const validParents = (ch.parents || [])
+            .filter((pid) => positions.has(pid))
+            .sort();
+          if (!validParents.length) return;
+
+          const unitKey = validParents.join('+');
+          if (!familyUnitByKey.has(unitKey)) {
+            const unit = { unitKey, parents: validParents, children: [] };
+            familyUnitByKey.set(unitKey, unit);
+            familyUnits.push(unit);
+          }
+          familyUnitByKey.get(unitKey).children.push(ch.id);
+        });
+
+        const bandUnits = new Map();
+        familyUnits.forEach((unit) => {
+          const parentBoxes = unit.parents.map((id) => positions.get(id));
+          const childBoxes = unit.children.map((id) => positions.get(id));
+          const pBottom = Math.max(...parentBoxes.map((b) => b.y + b.h));
+          const cTop = Math.min(...childBoxes.map((b) => b.y));
+          const bandKey = `${Math.round(pBottom)}_${Math.round(cTop)}`;
+          if (!bandUnits.has(bandKey)) bandUnits.set(bandKey, []);
+          bandUnits.get(bandKey).push(unit);
+        });
+
+        bandUnits.forEach((unitsInBand) => {
+          const count = unitsInBand.length;
+          unitsInBand.forEach((unit, idx) => {
+            const parentBoxes = unit.parents.map((id) => positions.get(id));
+            const childBoxes = unit.children.map((id) => positions.get(id));
+
+            const pBottom = Math.max(...parentBoxes.map((b) => b.y + b.h));
+            const cTop = Math.min(...childBoxes.map((b) => b.y));
+            const safeTop = pBottom + 24;
+            const safeBottom = cTop - 24;
+            const usableSpan = Math.max(14, safeBottom - safeTop);
+            const barY = count > 1
+              ? safeTop + (idx * usableSpan) / (count - 1)
+              : (safeTop + safeBottom) / 2;
+
+            const heart = unit.parents.length === 2 ? heartPos.get(unit.parents.join('--')) : null;
+            const srcXs = [];
+            if (heart) {
+              srcXs.push(heart.x);
+              paths.push(
+                `<path d="M ${heart.x} ${heart.y} L ${heart.x} ${barY}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+              );
+            } else {
+              parentBoxes.forEach((pb) => {
+                const px = pb.x + pb.w / 2;
+                const py = pb.y + pb.h;
+                srcXs.push(px);
+                paths.push(
+                  `<path d="M ${px} ${py} L ${px} ${barY}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+                );
+              });
+            }
+
+            const cXs = childBoxes.map((cb) => cb.x + cb.w / 2);
+            const pXs = srcXs;
+            const allX = cXs.concat(pXs);
+            const busMin = Math.min(...allX);
+            const busMax = Math.max(...allX);
+            if (busMax - busMin > 0.5) {
+              paths.push(
+                `<path d="M ${busMin} ${barY} L ${busMax} ${barY}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+              );
+            }
+            childBoxes.forEach((cb) => {
+              const cx = cb.x + cb.w / 2;
+              paths.push(
+                `<path d="M ${cx} ${barY} L ${cx} ${cb.y}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+              );
+            });
+          });
+        });
+
+        svg.innerHTML = paths.join('');
+        updateStageTransform();
+        updateFocusUi();
+      }
+
+      function updateStageTransform() {
+        const vpEl = $('treeViewport');
+        if (vpEl.scrollLeft || vpEl.scrollTop) { vpEl.scrollLeft = 0; vpEl.scrollTop = 0; }
+        $('treeStage').style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+        $('zoomPercentLabel').textContent = `%${Math.round(state.zoom * 100)}`;
+      }
+
+      function setZoom(newZoom, centerX, centerY) {
+        const clamped = Math.max(0.1, Math.min(1.6, newZoom));
+        const vp = $('treeViewport');
+        const rect = vp.getBoundingClientRect();
+        const cx = centerX ?? rect.width / 2;
+        const cy = centerY ?? rect.height / 2;
+
+        const worldX = (cx - state.panX) / state.zoom;
+        const worldY = (cy - state.panY) / state.zoom;
+
+        state.zoom = clamped;
+        state.panX = cx - worldX * state.zoom;
+        state.panY = cy - worldY * state.zoom;
+        updateStageTransform();
+      }
+
+      function centerTree() {
+        const vp = $('treeViewport');
+        const stage = $('treeStage');
+        const rect = vp.getBoundingClientRect();
+        const sw = parseFloat(stage.style.width) || 600;
+        const sh = parseFloat(stage.style.height) || 400;
+        state.panX = Math.max(20, (rect.width - sw * state.zoom) / 2);
+        state.panY = Math.max(20, (rect.height - sh * state.zoom) / 2);
+        updateStageTransform();
+      }
+
+      function fitTree() {
+        const vp = $('treeViewport');
+        const stage = $('treeStage');
+        const rect = vp.getBoundingClientRect();
+        const sw = parseFloat(stage.style.width) || 600;
+        const sh = parseFloat(stage.style.height) || 400;
+        state.zoom = Math.max(0.1, Math.min(1, (rect.width - 40) / sw, (rect.height - 40) / sh));
+        centerTree();
+      }
+
+      function renderGenerationList() {
+        const t = i18n[state.prefs.lang];
+        const visibleList = getFilteredPeopleForTree();
+        const { groups, sortedGens } = computeGenerations(visibleList);
+        updateFocusUi();
+        $('listSummaryText').textContent = T(`${visibleList.length}${visibleList.length < state.people.length ? ' / ' + state.people.length : ''} kişi • ${sortedGens.length} kuşak`, `${visibleList.length}${visibleList.length < state.people.length ? ' / ' + state.people.length : ''} people • ${sortedGens.length} generations`);
+
+        const container = $('generationSections');
+        container.innerHTML = '';
+
+        sortedGens.forEach((g, idx) => {
+          const list = (groups.get(g) || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+          const sec = document.createElement('div');
+          sec.className = 'gen-section';
+          sec.innerHTML = `<h3 class="gen-title">${idx + 1}${t.genPrefix} (${list.length})</h3><div class="gen-grid"></div>`;
+          const grid = sec.querySelector('.gen-grid');
+
+          list.forEach((p) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'list-card';
+            const av = p.photo
+              ? `<img src="${p.photo}" alt="${escapeHtml(p.name)}" />`
+              : escapeHtml(getInitials(p.name));
+            const life = formatLifespan(p);
+            card.innerHTML = `
+              <div class="avatar-circle ${p.gender || 'other'}" style="width:42px;height:42px;font-size:0.88rem;">${av}</div>
+              <div class="list-card-body">
+                <div class="list-card-name">${escapeHtml(p.name)}</div>
+                <div class="list-card-sub">${escapeHtml([p.birthPlace, life].filter(Boolean).join(' • ') || '—')}</div>
+                <div class="list-card-note">${escapeHtml(p.note || t.noNote)}</div>
+              </div>
+            `;
+            card.addEventListener('click', () => openPersonModal(p.id));
+            grid.appendChild(card);
+          });
+
+          container.appendChild(sec);
+        });
+      }
+
+      function handleSearchInput() {
+        const q = fold($('searchInput').value.trim());
+        $('searchClearBtn').classList.toggle('visible', q.length > 0);
+        const box = $('searchResults');
+        if (!q) {
+          box.classList.remove('open');
+          box.innerHTML = '';
+          return;
+        }
+        const matches = state.people.filter((p) =>
+          fold(p.name).includes(q) ||
+          fold(p.birthPlace).includes(q)
+        );
+        if (!matches.length) {
+          box.innerHTML = `<div style="padding:12px 14px;font-size:0.86rem;color:var(--text-muted);">${T('Eşleşen kayıt bulunamadı.', 'No matching record found.')}</div>`;
+          box.classList.add('open');
+          return;
+        }
+        box.innerHTML = matches.slice(0, 12).map((p) => `
+          <button type="button" class="search-item" data-id="${escapeHtml(p.id)}">
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(p.name)}</div>
+              <div style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(p.birthPlace || '')} ${p.birthDate ? '• ' + escapeHtml(p.birthDate) : ''}</div>
+            </div>
+            <span style="font-size:0.75rem;color:var(--accent-strong);font-weight:700;">${T('Odakla →', 'Focus →')}</span>
+          </button>
+        `).join('');
+        box.classList.add('open');
+
+        box.querySelectorAll('.search-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            focusOnPerson(id);
+            box.classList.remove('open');
+          });
+        });
+      }
+
+      function focusOnPerson(id) {
+        switchTab('tree');
+        setViewMode('tree');
+        setFocus(id);
+      }
+
+      let cameraStream = null;
+      let pendingPhotoData = '';
+
+      function stopLiveCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((tr) => tr.stop());
+          cameraStream = null;
+        }
+        $('liveCameraBox').style.display = 'none';
+      }
+
+      function updateAvatarPreview() {
+        const name = $('pFullName').value || '?';
+        const gender = $('pGender').value || 'other';
+        const av = $('pAvatarPreview');
+        av.className = `avatar-circle ${gender}`;
+        if (pendingPhotoData) {
+          av.innerHTML = `<img src="${pendingPhotoData}" alt="" />`;
+          $('btnRemovePhoto').style.display = 'inline-flex';
+        } else {
+          av.textContent = getInitials(name);
+          $('btnRemovePhoto').style.display = 'none';
+        }
+      }
+
+      function compressImageDataUrl(dataUrl, maxDim = 420, quality = 0.72) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width: w, height: h } = img;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      }
+
+      async function handlePhotoFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          pendingPhotoData = await compressImageDataUrl(reader.result);
+          updateAvatarPreview();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openPersonModal(personId = null) {
+        stopLiveCamera();
+        const person = personId ? state.people.find((p) => p.id === personId) : null;
+
+        $('pId').value = person ? person.id : '';
+        $('pFullName').value = person ? person.name : '';
+        $('pGender').value = person ? (person.gender || 'other') : 'other';
+        $('pBirthPlace').value = person ? (person.birthPlace || '') : '';
+        $('pBirthDate').value = person ? (person.birthDate || '') : '';
+        $('pDeathDate').value = person ? (person.deathDate || '') : '';
+        $('pDeceased').checked = person ? Boolean(person.deceased) : false;
+        $('pNote').value = person ? (person.note || '') : '';
+        pendingPhotoData = person ? (person.photo || '') : '';
+        updateAvatarPreview();
+
+        $('personModalTitle').textContent = person ? person.name : T('Yeni Kişi Ekle', 'Add New Person');
+        $('personFocusToolbar').style.display = person ? 'flex' : 'none';
+        $('personQuickRelBar').style.display = person ? 'flex' : 'none';
+        $('btnDeletePerson').style.display = person ? 'inline-flex' : 'none';
+
+        renderExistingRelations(person);
+        openModal('personModal');
+      }
+
+      function renderExistingRelations(person) {
+        const box = $('existingRelationsBox');
+        const chips = $('existingRelationsChips');
+        if (!person) {
+          box.style.display = 'none';
+          return;
+        }
+
+        const items = [];
+        (person.parents || []).forEach((id) => {
+          const p = state.people.find((x) => x.id === id);
+          if (p) items.push({ id, name: p.name, label: T('Ebeveyn', 'Parent'), type: 'parent' });
+        });
+        (person.spouses || []).forEach((id) => {
+          const p = state.people.find((x) => x.id === id);
+          if (p) items.push({ id, name: p.name, label: T('Eş', 'Spouse'), type: 'spouse' });
+        });
+        (person.children || []).forEach((id) => {
+          const p = state.people.find((x) => x.id === id);
+          if (p) items.push({ id, name: p.name, label: T('Çocuk', 'Child'), type: 'child' });
+        });
+
+        if (!items.length) {
+          box.style.display = 'none';
+          return;
+        }
+
+        box.style.display = 'block';
+        chips.innerHTML = items.map((it) => `
+          <span class="rel-chip">
+            <button type="button" class="go-rel" data-id="${escapeHtml(it.id)}"><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.name)}</button>
+            <button type="button" class="rm-x" data-id="${escapeHtml(it.id)}" data-type="${it.type}" title="${T('Bağlantıyı Kaldır', 'Remove link')}">✕</button>
+          </span>
+        `).join('');
+
+        chips.querySelectorAll('.go-rel').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openPersonModal(btn.dataset.id);
+          });
+        });
+
+        chips.querySelectorAll('.rm-x').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            unlinkPeople(person.id, btn.dataset.id, btn.dataset.type);
+            const updated = state.people.find((x) => x.id === person.id);
+            renderExistingRelations(updated);
+            renderAll();
+          });
+        });
+      }
+
+      let linkContext = { basePersonId: null, relType: 'child' };
+
+      function openLinkModal(basePersonId, relType, presetGender) {
+        const base = state.people.find((p) => p.id === basePersonId);
+        if (!base) return;
+        if (relType === 'parent' && base.parents.length >= 2) {
+          showToast(T('Bu kişinin zaten iki ebeveyni var', 'This person already has two parents'));
+          return;
+        }
+        linkContext = { basePersonId, relType };
+        const titles = {
+          parent: presetGender === 'female' ? T('Anne Bağla', 'Link Mother') : presetGender === 'male' ? T('Baba Bağla', 'Link Father') : T('Ebeveyn Bağla', 'Link Parent'),
+          spouse: T('Eş Bağla', 'Link Spouse'),
+          child: T('Çocuk Bağla', 'Link Child')
+        };
+        $('linkModalTitle').textContent = titles[relType] || T('Akraba Bağla', 'Link Relative');
+        $('newRelName').value = '';
+        $('newRelBirth').value = '';
+        $('newRelGender').value = presetGender || 'other';
+
+        const sel = $('existingCandidateSelect');
+        const candidates = state.people
+          .filter((p) => canLink(basePersonId, p.id, relType))
+          .sort((x, y) => ((y.gender === presetGender) - (x.gender === presetGender)) || x.name.localeCompare(y.name, 'tr'));
+        sel.innerHTML = candidates.length
+          ? candidates.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} ${p.birthDate ? '(' + escapeHtml(p.birthDate) + ')' : ''}</option>`).join('')
+          : `<option value="">${T('Uygun kişi yok', 'No eligible person')}</option>`;
+
+        switchLinkTab(candidates.length ? 'existing' : 'new');
+        openModal('linkModal');
+      }
+
+      function switchLinkTab(which) {
+        const isEx = which === 'existing';
+        $('tabLinkExisting').classList.toggle('btn-primary', isEx);
+        $('tabLinkNew').classList.toggle('btn-primary', !isEx);
+        $('panelLinkExisting').style.display = isEx ? 'block' : 'none';
+        $('panelLinkNew').style.display = isEx ? 'none' : 'block';
+      }
+
+      let activeDateTargetId = null;
+
+      function initDateHelperSelects() {
+        const daySel = $('dhDay');
+        const monthSel = $('dhMonth');
+        daySel.innerHTML = '<option value="">—</option>';
+        for (let d = 1; d <= 31; d++) {
+          const dd = String(d).padStart(2, '0');
+          daySel.innerHTML += `<option value="${dd}">${dd}</option>`;
+        }
+        const monthsTr = state.prefs.lang === 'en' ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        monthSel.innerHTML = '<option value="">—</option>';
+        monthsTr.forEach((mName, idx) => {
+          const mm = String(idx + 1).padStart(2, '0');
+          monthSel.innerHTML += `<option value="${mm}">${mm} - ${mName}</option>`;
+        });
+      }
+
+      function openDateHelper(targetInputId) {
+        initDateHelperSelects();
+        activeDateTargetId = targetInputId;
+        const cur = ($(targetInputId).value || '').trim();
+        $('dhApprox').value = cur.startsWith('~') ? 'approxYear' : 'exact';
+        const yrMatch = cur.match(/(\d{4})/);
+        $('dhYear').value = yrMatch ? yrMatch[1] : '';
+        const dmMatch = cur.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+        if (dmMatch) {
+          $('dhDay').value = dmMatch[1];
+          $('dhMonth').value = dmMatch[2];
+          $('dhApprox').value = cur.startsWith('~') ? 'approxFull' : 'exact';
+        } else {
+          $('dhDay').value = '';
+          $('dhMonth').value = '';
+        }
+        openModal('dateModal');
+      }
+
+      function buildGuideReportHtml() {
+        const { groups, sortedGens } = computeGenerations(state.people);
+        const loc = state.prefs.lang === 'en' ? 'en-US' : 'tr-TR';
+        let html = `
+          <div class="report-sheet">
+            <h2 style="margin:0 0 6px;">${T('NeseB — Aile Kuşak Rehberi', 'NeseB — Family Generation Guide')}</h2>
+            <div style="font-size:0.85rem;color:#555;margin-bottom:16px;">${T(`Toplam ${state.people.length} kişi • ${sortedGens.length} kuşak`, `${state.people.length} people • ${sortedGens.length} generations`)} • ${new Date().toLocaleDateString(loc)}</div>
+        `;
+        sortedGens.forEach((g, idx) => {
+          const list = groups.get(g) || [];
+          html += `<h3 style="margin:14px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px;">${T(`${idx + 1}. Kuşak (${list.length})`, `Generation ${idx + 1} (${list.length})`)}</h3>`;
+          list.forEach((p) => {
+            html += `
+              <div style="margin-bottom:8px;padding:8px 10px;border:1px solid #e5e8e6;border-radius:8px;">
+                <strong>${escapeHtml(p.name)}</strong>
+                ${p.birthPlace ? ` • ${escapeHtml(p.birthPlace)}` : ''}
+                ${formatLifespan(p) ? ` • ${escapeHtml(formatLifespan(p))}` : ''}
+                ${p.note ? `<div style="font-size:0.86rem;color:#333;margin-top:4px;white-space:pre-line;">${escapeHtml(p.note)}</div>` : ''}
+              </div>
+            `;
+          });
+        });
+        html += `</div>`;
+        return html;
+      }
+
+      function openGuideReportModal() {
+        $('infoModalTitle').textContent = T('Kuşak Rehberi Raporu', 'Generation Guide Report');
+        $('infoModalBody').innerHTML = buildGuideReportHtml();
+        $('infoModalActions').innerHTML = `
+          <button type="button" class="btn btn-primary" id="repPrintBtn">${T('Yazdır', 'Print')}</button>
+          <button type="button" class="btn" id="repCloseBtn">${T('Kapat', 'Close')}</button>
+        `;
+        openModal('infoModal');
+        $('repCloseBtn').onclick = () => closeModal('infoModal');
+        $('repPrintBtn').onclick = () => triggerPrintHtml(buildGuideReportHtml());
+      }
+
+      function triggerPrintHtml(htmlContent) {
+        const pa = $('print-area');
+        pa.innerHTML = htmlContent;
+        pa.style.display = 'block';
+        window.print();
+        setTimeout(() => {
+          pa.style.display = 'none';
+          pa.innerHTML = '';
+        }, 400);
+      }
+
+      function buildStandaloneSvgDataUrl() {
+        renderTreeView();
+        const stage = $('treeStage');
+        const W = Math.ceil(parseFloat(stage.style.width) || 600);
+        const H = Math.ceil(parseFloat(stage.style.height) || 400);
+        const lineSvg = $('treeSvg').innerHTML
+          .replace(/var\(--line-tree\)/g, '#8fa39b')
+          .replace(/var\(--line-spouse\)/g, '#679c73')
+          .replace(/var\(--bg-surface\)/g, '#ffffff');
+        const pal = { male: ['#dcebf7', '#8ebae0', '#265985'], female: ['#f8dfe4', '#e39fb0', '#8c3953'], other: ['#e7ece6', '#b6c4ba', '#48594e'] };
+        const clip = (str, n) => { str = String(str || ''); return str.length > n ? str.slice(0, Math.max(1, n - 1)) + '…' : str; };
+        const byId = new Map(state.people.map((p) => [p.id, p]));
+        let cardsSvg = '';
+        stage.querySelectorAll('.person-card').forEach((el) => {
+          const p = byId.get(el.dataset.id);
+          if (!p) return;
+          const x = parseFloat(el.style.left);
+          const y = parseFloat(el.style.top);
+          const w = parseFloat(el.style.width);
+          const h = 116;
+          const c = pal[p.gender] || pal.other;
+          const meta = [p.birthPlace, formatLifespan(p)].filter(Boolean).join(' • ');
+          const cx = x + w / 2;
+          cardsSvg += `
+            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#ffffff" stroke="${c[1]}" stroke-width="1.8" />
+            <circle cx="${cx}" cy="${y + 30}" r="18" fill="${c[0]}" />
+            <text x="${cx}" y="${y + 35}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="${c[2]}">${escapeXml(getInitials(p.name))}</text>
+            <text x="${cx}" y="${y + 70}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#1f2926">${escapeXml(clip(p.name, Math.floor(w / 7.6)))}</text>
+            <text x="${cx}" y="${y + 90}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5b6964">${escapeXml(clip(meta, Math.floor(w / 5.4)))}</text>
+          `;
+        });
+        const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#f7f5f0" />${lineSvg}${cardsSvg}</svg>`;
+        return { svgStr, maxW: W, maxH: H };
+      }
+
+      function exportTreeSvg() {
+        const { svgStr } = buildStandaloneSvgDataUrl();
+        downloadBlob(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }), 'neseb-kusak-agaci.svg');
+      }
+
+      function exportTreePng() {
+        const { svgStr, maxW, maxH } = buildStandaloneSvgDataUrl();
+        const scale = Math.min(2, Math.sqrt(16000000 / (maxW * maxH)), 16000 / Math.max(maxW, maxH));
+        const cw = Math.max(1, Math.floor(maxW * scale));
+        const ch = Math.max(1, Math.floor(maxH * scale));
+        const img = new Image();
+        const url = URL.createObjectURL(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }));
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#f7f5f0';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((pngBlob) => {
+            if (pngBlob) downloadBlob(pngBlob, 'neseb-kusak-agaci.png');
+            else showToast(T('PNG oluşturulamadı; SVG indirmeyi deneyin', 'Could not create PNG; try SVG download'));
+          }, 'image/png');
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast(T('PNG oluşturulamadı; SVG indirmeyi deneyin', 'Could not create PNG; try SVG download'));
+        };
+        img.src = url;
+      }
+
+      function exportJson() {
+        const payload = {
+          app: 'NeseB',
+          exportedAt: new Date().toISOString(),
+          people: state.people
+        };
+        downloadBlob(
+          new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }),
+          'neseb-aile-yedek.json'
+        );
+      }
+
+      function importFlexibleJson(rawText) {
+        const parsed = JSON.parse(rawText);
+        const list = Array.isArray(parsed) ? parsed : (parsed.people || parsed.kisiler || parsed.members || []);
+        if (!Array.isArray(list)) throw new Error('Geçersiz JSON yapısı');
+
+        const converted = list.map((item, i) => ({
+          id: String(item.id || item._id || item.uid || `p_${Date.now()}_${i}`),
+          name: String(item.name || item.fullName || item.adSoyad || item.ad || 'İsimsiz').trim(),
+          gender: ['male', 'female', 'other'].includes(item.gender)
+            ? item.gender
+            : (String(item.cinsiyet || '').toLowerCase().startsWith('k') ? 'female'
+              : String(item.cinsiyet || '').toLowerCase().startsWith('e') ? 'male' : 'other'),
+          birthPlace: String(item.birthPlace || item.birthplace || item.memleket || item.dogumYeri || '').trim(),
+          birthDate: normalizeDateInput(item.birthDate || item.birthYear || item.dogumTarihi || item.dogumYili || '').value,
+          deathDate: normalizeDateInput(item.deathDate || item.deathYear || item.vefatTarihi || item.vefatYili || '').value,
+          note: String(item.note || item.notes || item.hikaye || item.not || '').trim(),
+          deceased: Boolean(item.deceased),
+          photo: safePhoto(String(item.photo || item.avatar || item.foto || '')),
+          parents: Array.isArray(item.parents) ? item.parents.map(String) : (Array.isArray(item.ebeveynler) ? item.ebeveynler.map(String) : []),
+          spouses: Array.isArray(item.spouses) ? item.spouses.map(String) : (Array.isArray(item.esler) ? item.esler.map(String) : []),
+          children: Array.isArray(item.children) ? item.children.map(String) : (Array.isArray(item.cocuklar) ? item.cocuklar.map(String) : [])
+        }));
+
+        state.people = converted;
+        resetFocusState();
+        ensureConsistency();
+        savePeople();
+        renderAll();
+        showToast(T(`${converted.length} kişi içe aktarıldı`, `${converted.length} people imported`));
+      }
+
+      const GED_MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      function toGedDate(v) {
+        if (!v) return '';
+        let str = String(v);
+        let pre = '';
+        if (str[0] === '~') { pre = 'ABT '; str = str.slice(1); }
+        let m;
+        if ((m = str.match(/^(\d{2})\.(\d{2})\.(\d{4})$/))) return `${pre}${+m[1]} ${GED_MON[+m[2] - 1]} ${m[3]}`;
+        if ((m = str.match(/^(\d{2})\.(\d{4})$/))) return `${pre}${GED_MON[+m[1] - 1]} ${m[2]}`;
+        return pre + str;
+      }
+      function fromGedDate(v) {
+        let str = String(v || '').trim();
+        if (!str) return '';
+        if (/^(BEF|AFT|BET|FROM|TO)\b/i.test(str)) {
+          const y = str.match(/\d{4}/);
+          return y ? '~' + y[0] : '';
+        }
+        str = str.replace(/^(ABT|CAL|EST)\.?\s*/i, '~');
+        const r = normalizeDateInput(str);
+        if (r.valid) return r.value;
+        const y = str.match(/\d{4}/);
+        return y ? (str[0] === '~' ? '~' : '') + y[0] : '';
+      }
+
+      function foldGedcomLine(tag, value) {
+        const parts = String(value || '').split(/\r?\n/);
+        const out = [];
+        const max = 180;
+        parts.forEach((part, i) => {
+          let pos = 0;
+          let first = true;
+          do {
+            const chunk = part.slice(pos, pos + max);
+            if (first) out.push(i === 0 ? `1 ${tag} ${chunk}` : `2 CONT ${chunk}`);
+            else out.push(`2 CONC ${chunk}`);
+            first = false;
+            pos += max;
+          } while (pos < part.length);
+        });
+        return out.join('\n');
+      }
+
+      function exportGedcom() {
+        const lines = [
+          '0 HEAD',
+          '1 SOUR NeseB',
+          '2 VERS 1.0',
+          '1 GEDC',
+          '2 VERS 5.5.1',
+          '2 FORM LINEAGE-LINKED',
+          '1 CHAR UTF-8'
+        ];
+
+        const families = [];
+        const spousePairsSeen = new Set();
+
+        state.people.forEach((p) => {
+          lines.push(`0 @I${p.id}@ INDI`);
+          lines.push(`1 NAME ${p.name.replace(/\//g, '')}`);
+          if (p.gender === 'male') lines.push('1 SEX M');
+          else if (p.gender === 'female') lines.push('1 SEX F');
+          if (p.birthDate) {
+            lines.push('1 BIRT');
+            lines.push(`2 DATE ${toGedDate(p.birthDate)}`);
+            if (p.birthPlace) lines.push(`2 PLAC ${p.birthPlace}`);
+          } else if (p.birthPlace) {
+            lines.push('1 BIRT');
+            lines.push(`2 PLAC ${p.birthPlace}`);
+          }
+          if (p.deathDate) {
+            lines.push('1 DEAT');
+            lines.push(`2 DATE ${toGedDate(p.deathDate)}`);
+          } else if (p.deceased) {
+            lines.push('1 DEAT Y');
+          }
+          if (p.note) {
+            lines.push(foldGedcomLine('NOTE', p.note));
+          }
+
+          (p.spouses || []).forEach((sid) => {
+            const key = [p.id, sid].sort().join('__');
+            if (!spousePairsSeen.has(key)) {
+              spousePairsSeen.add(key);
+              const fId = `F_${p.id}_${sid}`;
+              const kids = state.people
+                .filter((ch) => (ch.parents || []).includes(p.id) && (ch.parents || []).includes(sid))
+                .map((ch) => ch.id);
+              families.push({ fId, husb: p.gender === 'female' ? sid : p.id, wife: p.gender === 'female' ? p.id : sid, kids });
+            }
+          });
+        });
+
+        const coveredKids = new Set(families.flatMap((f) => f.kids));
+        state.people.forEach((p) => {
+          const singleKids = (p.children || []).filter((cid) => !coveredKids.has(cid));
+          if (singleKids.length) {
+            families.push({
+              fId: `F_SINGLE_${p.id}`,
+              husb: p.gender === 'male' ? p.id : null,
+              wife: p.gender !== 'male' ? p.id : null,
+              kids: singleKids
+            });
+          }
+        });
+
+        const indiFamC = new Map();
+        const indiFamS = new Map();
+
+        families.forEach((fam) => {
+          if (fam.husb) {
+            if (!indiFamS.has(fam.husb)) indiFamS.set(fam.husb, []);
+            indiFamS.get(fam.husb).push(fam.fId);
+          }
+          if (fam.wife) {
+            if (!indiFamS.has(fam.wife)) indiFamS.set(fam.wife, []);
+            indiFamS.get(fam.wife).push(fam.fId);
+          }
+          fam.kids.forEach((k) => {
+            if (!indiFamC.has(k)) indiFamC.set(k, []);
+            indiFamC.get(k).push(fam.fId);
+          });
+        });
+
+        const finalLines = [];
+        let currentIndiId = null;
+        lines.forEach((ln) => {
+          const m = ln.match(/^0 @I(.+)@ INDI$/);
+          if (m) {
+            if (currentIndiId) {
+              (indiFamC.get(currentIndiId) || []).forEach((fid) => finalLines.push(`1 FAMC @${fid}@`));
+              (indiFamS.get(currentIndiId) || []).forEach((fid) => finalLines.push(`1 FAMS @${fid}@`));
+            }
+            currentIndiId = m[1];
+          } else if (ln.startsWith('0 ')) {
+            if (currentIndiId) {
+              (indiFamC.get(currentIndiId) || []).forEach((fid) => finalLines.push(`1 FAMC @${fid}@`));
+              (indiFamS.get(currentIndiId) || []).forEach((fid) => finalLines.push(`1 FAMS @${fid}@`));
+              currentIndiId = null;
+            }
+          }
+          finalLines.push(ln);
+        });
+
+        if (currentIndiId) {
+          (indiFamC.get(currentIndiId) || []).forEach((fid) => finalLines.push(`1 FAMC @${fid}@`));
+          (indiFamS.get(currentIndiId) || []).forEach((fid) => finalLines.push(`1 FAMS @${fid}@`));
+          currentIndiId = null;
+        }
+
+        families.forEach((fam) => {
+          finalLines.push(`0 @${fam.fId}@ FAM`);
+          if (fam.husb) finalLines.push(`1 HUSB @I${fam.husb}@`);
+          if (fam.wife) finalLines.push(`1 WIFE @I${fam.wife}@`);
+          fam.kids.forEach((k) => finalLines.push(`1 CHIL @I${k}@`));
+        });
+
+        finalLines.push('0 TRLR');
+        const iMap = new Map();
+        state.people.forEach((p, i) => iMap.set(`@I${p.id}@`, `@I${i + 1}@`));
+        const fMap = new Map();
+        const outText = finalLines.join('\n').replace(/@[^@\n]+@/g, (tok) => {
+          if (iMap.has(tok)) return iMap.get(tok);
+          if (tok.startsWith('@F_')) {
+            if (!fMap.has(tok)) fMap.set(tok, `@F${fMap.size + 1}@`);
+            return fMap.get(tok);
+          }
+          return tok;
+        });
+        downloadBlob(new Blob([outText], { type: 'text/plain;charset=utf-8' }), 'neseb-aile.ged');
+      }
+
+      function importGedcom(text) {
+        const rawLines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
+        const indis = new Map();
+        const fams = [];
+        const namedSet = new Set();
+        let curType = null;
+        let curObj = null;
+        let curSubTag = null;
+
+        rawLines.forEach((raw) => {
+          const m = raw.match(/^(\d+)\s+(?:(@[^@]+@)\s+)?([A-Z0-9_]+)(?:\s+(.*))?$/);
+          if (!m) return;
+          const level = parseInt(m[1], 10);
+          const xref = (m[2] || '').replace(/@/g, '');
+          const tag = m[3];
+          const val = (m[4] || '').trim();
+
+          if (level === 0) {
+            curType = null;
+            curObj = null;
+            curSubTag = null;
+            if (tag === 'INDI' && xref) {
+              curObj = { id: xref, name: 'İsimsiz', gender: 'other', birthPlace: '', birthDate: '', deathDate: '', deceased: false, note: '', parents: [], spouses: [], children: [] };
+              indis.set(xref, curObj);
+              curType = 'INDI';
+            } else if (tag === 'FAM') {
+              curObj = { husb: null, wife: null, chil: [] };
+              fams.push(curObj);
+              curType = 'FAM';
+            }
+            return;
+          }
+
+          if (!curObj) return;
+
+          if (curType === 'INDI') {
+            if (level === 1) {
+              curSubTag = tag;
+              if (tag === 'NAME') {
+                if (!namedSet.has(curObj.id)) {
+                  const nm = val.replace(/\//g, ' ').replace(/\s+/g, ' ').trim();
+                  if (nm) { curObj.name = nm; namedSet.add(curObj.id); }
+                }
+              }
+              else if (tag === 'SEX') curObj.gender = val === 'M' ? 'male' : (val === 'F' ? 'female' : 'other');
+              else if (tag === 'NOTE') curObj.note = val;
+              else if (tag === 'DEAT') curObj.deceased = true;
+            } else if (level === 2) {
+              if (tag === 'CONC' && curSubTag === 'NOTE') curObj.note += val;
+              else if (tag === 'CONT' && curSubTag === 'NOTE') curObj.note += '\n' + val;
+              else if (curSubTag === 'BIRT' && tag === 'DATE') curObj.birthDate = fromGedDate(val);
+              else if (curSubTag === 'BIRT' && tag === 'PLAC') curObj.birthPlace = val;
+              else if (curSubTag === 'DEAT' && tag === 'DATE') curObj.deathDate = fromGedDate(val);
+            }
+          } else if (curType === 'FAM' && level === 1) {
+            const refId = val.replace(/@/g, '');
+            if (tag === 'HUSB') curObj.husb = refId;
+            else if (tag === 'WIFE') curObj.wife = refId;
+            else if (tag === 'CHIL') curObj.chil.push(refId);
+          }
+        });
+
+        fams.forEach((fam) => {
+          if (fam.husb && fam.wife && indis.has(fam.husb) && indis.has(fam.wife)) {
+            indis.get(fam.husb).spouses.push(fam.wife);
+            indis.get(fam.wife).spouses.push(fam.husb);
+          }
+          const pIds = [fam.husb, fam.wife].filter((id) => id && indis.has(id));
+          fam.chil.forEach((cid) => {
+            if (!indis.has(cid)) return;
+            pIds.forEach((pid) => {
+              indis.get(pid).children.push(cid);
+              indis.get(cid).parents.push(pid);
+            });
+          });
+        });
+
+        state.people = Array.from(indis.values());
+        resetFocusState();
+        ensureConsistency();
+        savePeople();
+        renderAll();
+        showToast(T(`GEDCOM aktarıldı (${state.people.length} kişi)`, `GEDCOM imported (${state.people.length} people)`));
+      }
+
+      function runHealthCheck() {
+        const issues = [];
+        const byId = new Map(state.people.map((p) => [p.id, p]));
+        const yr = (p, k) => extractYear(p[k]);
+        const seen = new Set();
+        state.people.forEach((p) => {
+          const nm = p.name && p.name.trim() ? p.name : `ID ${p.id}`;
+          if (!p.name || !p.name.trim()) issues.push(T(`Eksik isim: ID ${p.id}`, `Missing name: ID ${p.id}`));
+          if (p.gender === 'other') issues.push(T(`${nm}: Cinsiyet belirtilmemiş`, `${nm}: Gender not specified`));
+          if (!p.birthDate && !p.deathDate) issues.push(T(`${nm}: Tarih bilgisi yok`, `${nm}: No date information`));
+          if (p.birthDate && !normalizeDateInput(p.birthDate).valid) issues.push(T(`${nm}: Doğum tarihi formatı (${p.birthDate})`, `${nm}: Birth date format (${p.birthDate})`));
+          if (p.deathDate && !normalizeDateInput(p.deathDate).valid) issues.push(T(`${nm}: Vefat tarihi formatı (${p.deathDate})`, `${nm}: Death date format (${p.deathDate})`));
+          const by = yr(p, 'birthDate');
+          const dy = yr(p, 'deathDate');
+          if (by && dy && dy < by) issues.push(T(`${nm}: Vefat yılı doğum yılından önce`, `${nm}: Death year is before birth year`));
+          if (by && dy && dy - by > 120) issues.push(T(`${nm}: Yaşam süresi 120 yılı aşıyor`, `${nm}: Lifespan exceeds 120 years`));
+          (p.parents || []).forEach((pid) => {
+            const par = byId.get(pid);
+            if (!par) return;
+            const py = yr(par, 'birthDate');
+            const pd = yr(par, 'deathDate');
+            if (by && py) {
+              if (py >= by) issues.push(T(`${nm}: Ebeveyni ${par.name}, kendisinden sonra veya aynı yıl doğmuş`, `${nm}: Parent ${par.name} was born the same year or after`));
+              else if (by - py < 12) issues.push(T(`${nm} ile ebeveyni ${par.name} arasında 12 yıldan az fark var`, `${nm} and parent ${par.name} are less than 12 years apart`));
+            }
+            if (by && pd && by > pd + 1) issues.push(T(`${nm}: ${par.name} vefatından sonra doğmuş görünüyor`, `${nm}: appears to be born after the death of ${par.name}`));
+          });
+          if ((p.parents || []).length > 2) issues.push(T(`${nm}: ikiden fazla ebeveyn kayıtlı`, `${nm}: more than two parents recorded`));
+          if (isAncestorOf(p.id, p.id)) issues.push(T(`${nm}: Soy bağlantılarında döngü var`, `${nm}: loop found in lineage links`));
+          const key = fold(nm) + '|' + (by || '');
+          if (seen.has(key)) issues.push(T(`Olası mükerrer kayıt: ${nm}`, `Possible duplicate record: ${nm}`));
+          else seen.add(key);
+        });
+
+        const vis = new Set();
+        let groupCount = 0;
+        state.people.forEach((p) => {
+          if (vis.has(p.id)) return;
+          groupCount++;
+          const st = [p.id];
+          vis.add(p.id);
+          while (st.length) {
+            const c = byId.get(st.pop());
+            [...(c.parents || []), ...(c.spouses || []), ...(c.children || [])].forEach((id) => {
+              if (byId.has(id) && !vis.has(id)) { vis.add(id); st.push(id); }
+            });
+          }
+        });
+        if (groupCount > 1) issues.push(T(`Kayıtlar birbirine bağlı olmayan ${groupCount} gruptan oluşuyor`, `Records form ${groupCount} unconnected groups`));
+
+        $('infoModalTitle').textContent = T('Kayıt Sağlık Kontrolü', 'Record Health Check');
+        $('infoModalBody').innerHTML = issues.length
+          ? `<p style="margin:0 0 10px;">${T(`<strong>${issues.length}</strong> gözlem bulundu:`, `<strong>${issues.length}</strong> observations found:`)}</p><ul style="margin:0;padding-left:18px;max-height:280px;overflow-y:auto;">${issues.slice(0, 80).map((x) => `<li style="margin-bottom:4px;font-size:0.88rem;">${escapeHtml(x)}</li>`).join('')}</ul>`
+          : `<p style="margin:0;color:var(--accent-strong);font-weight:700;">${T('Harika! Belirgin eksik veya tutarsızlık bulunamadı.', 'Great! No obvious gaps or inconsistencies found.')}</p>`;
+        $('infoModalActions').innerHTML = `<button type="button" class="btn btn-primary" id="hcClose">${T('Tamam', 'OK')}</button>`;
+        openModal('infoModal');
+        $('hcClose').onclick = () => closeModal('infoModal');
+      }
+
+      function downloadBlob(blob, filename) {
+        const a = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeXml(str) {
+        return escapeHtml(str).replace(/'/g, '&apos;');
+      }
+
+      function safePhoto(v) {
+        return (typeof v === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : '';
+      }
+
+      function fold(str) {
+        return String(str || '')
+          .toLocaleLowerCase('tr')
+          .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) {
+        if (id === 'personModal') stopLiveCamera();
+        $(id).classList.remove('open');
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        $('tabTree').classList.toggle('active', tab === 'tree');
+        $('tabSettings').classList.toggle('active', tab === 'settings');
+        $('view-tree').classList.toggle('active', tab === 'tree');
+        $('view-settings').classList.toggle('active', tab === 'settings');
+        if (tab === 'tree') renderTreeView();
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        $('btnModeTree').classList.toggle('active', mode === 'tree');
+        $('btnModeList').classList.toggle('active', mode === 'list');
+        $('treeViewport').style.display = mode === 'tree' ? 'block' : 'none';
+        $('generationListView').style.display = mode === 'list' ? 'block' : 'none';
+        if (mode === 'tree') renderTreeView();
+        else renderGenerationList();
+      }
+
+      function renderAll() {
+        applyThemeAndLang();
+        if (state.viewMode === 'tree') renderTreeView();
+        else renderGenerationList();
+      }
+
+      function bindEvents() {
+        $('tabTree').addEventListener('click', () => switchTab('tree'));
+        $('tabSettings').addEventListener('click', () => switchTab('settings'));
+        $('btnModeTree').addEventListener('click', () => setViewMode('tree'));
+        $('btnModeList').addEventListener('click', () => setViewMode('list'));
+
+        $('btnResetFocus').addEventListener('click', () => {
+          state.showAll = !state.showAll;
+          rerenderBoard();
+          if (state.showAll) fitTree(); else centerOnFocus(true);
+          showToast(state.showAll ? T('Tüm ağaç gösteriliyor', 'Showing the full tree') : T('Odak görünümüne dönüldü', 'Back to the focused view'));
+        });
+
+        $('btnFocusBack').addEventListener('click', () => {
+          const prev = state.focusHistory.pop();
+          if (prev && state.people.some((p) => p.id === prev)) setFocus(prev, { push: false });
+          else updateFocusUi();
+        });
+
+        document.querySelectorAll('#scopeGroup [data-scope]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.focusScope = b.dataset.scope;
+            state.focusSubsetMode = 'lineage';
+            state.showAll = false;
+            state.prefs.focusScope = state.focusScope;
+            savePrefs();
+            rerenderBoard();
+            centerOnFocus(false);
+          });
+        });
+
+        $('searchInput').addEventListener('input', handleSearchInput);
+        $('searchClearBtn').addEventListener('click', () => {
+          $('searchInput').value = '';
+          handleSearchInput();
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.search-wrap')) $('searchResults').classList.remove('open');
+        });
+
+        const vp = $('treeViewport');
+        let dragging = false;
+        let startX = 0, startY = 0;
+        const ptrs = new Map();
+        let pinchDist = 1, pinchZoom = 1;
+        const pinchInfo = () => {
+          const [a, b] = [...ptrs.values()];
+          return { dist: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+        };
+
+        vp.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.person-card')) return;
+          ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (ptrs.size === 2) {
+            pinchDist = pinchInfo().dist || 1;
+            pinchZoom = state.zoom;
+            dragging = false;
+          } else if (ptrs.size === 1) {
+            dragging = true;
+            vp.classList.add('dragging');
+            startX = e.clientX - state.panX;
+            startY = e.clientY - state.panY;
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!ptrs.has(e.pointerId)) return;
+          ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (ptrs.size === 2) {
+            const info = pinchInfo();
+            const rect = vp.getBoundingClientRect();
+            setZoom(pinchZoom * info.dist / pinchDist, info.cx - rect.left, info.cy - rect.top);
+            return;
+          }
+          if (!dragging) return;
+          state.panX = e.clientX - startX;
+          state.panY = e.clientY - startY;
+          updateStageTransform();
+        });
+
+        const endPointer = (e) => {
+          if (!ptrs.has(e.pointerId)) return;
+          ptrs.delete(e.pointerId);
+          if (ptrs.size === 1) {
+            const [rest] = [...ptrs.values()];
+            dragging = true;
+            startX = rest.x - state.panX;
+            startY = rest.y - state.panY;
+          } else if (ptrs.size === 0) {
+            dragging = false;
+            vp.classList.remove('dragging');
+          }
+        };
+        window.addEventListener('pointerup', endPointer);
+        window.addEventListener('pointercancel', endPointer);
+
+        vp.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const rect = vp.getBoundingClientRect();
+          setZoom(state.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), e.clientX - rect.left, e.clientY - rect.top);
+        }, { passive: false });
+
+        $('zoomOutBtn').addEventListener('click', () => setZoom(state.zoom / 1.2));
+        $('zoomResetBtn').addEventListener('click', () => {
+          state.zoom = 1;
+          updateStageTransform();
+        });
+        $('zoomCenterBtn').addEventListener('click', fitTree);
+        window.addEventListener('resize', () => {
+          if (state.viewMode === 'tree' && state.activeTab === 'tree') renderTreeView();
+        });
+
+        $('fabAddPerson').addEventListener('click', () => openPersonModal(null));
+
+        $('personModalClose').addEventListener('click', () => closeModal('personModal'));
+        $('btnCancelPersonForm').addEventListener('click', () => closeModal('personModal'));
+        $('pFullName').addEventListener('input', updateAvatarPreview);
+        $('pGender').addEventListener('change', updateAvatarPreview);
+
+        $('btnPickPhotoFile').addEventListener('click', () => $('pPhotoFile').click());
+        $('pPhotoFile').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        $('btnCapturePhotoCam').addEventListener('click', async () => {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+              cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+              $('cameraVideo').srcObject = cameraStream;
+              $('liveCameraBox').style.display = 'block';
+              return;
+            } catch (_) {}
+          }
+          $('pPhotoCameraInput').click();
+        });
+
+        $('pPhotoCameraInput').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        $('btnSnapPhoto').addEventListener('click', async () => {
+          const vid = $('cameraVideo');
+          if (!vid.videoWidth) return;
+          const c = document.createElement('canvas');
+          c.width = vid.videoWidth;
+          c.height = vid.videoHeight;
+          c.getContext('2d').drawImage(vid, 0, 0);
+          pendingPhotoData = await compressImageDataUrl(c.toDataURL('image/jpeg', 0.8));
+          updateAvatarPreview();
+          stopLiveCamera();
+        });
+
+        $('btnCloseCamera').addEventListener('click', stopLiveCamera);
+        $('btnRemovePhoto').addEventListener('click', () => {
+          pendingPhotoData = '';
+          updateAvatarPreview();
+        });
+
+        $('focusLineageBtn').addEventListener('click', () => {
+          closeModal('personModal');
+          setFocus($('pId').value, { mode: 'lineage' });
+        });
+        $('focusAncestorsBtn').addEventListener('click', () => {
+          closeModal('personModal');
+          setFocus($('pId').value, { mode: 'ancestors' });
+        });
+        $('focusDescendantsBtn').addEventListener('click', () => {
+          closeModal('personModal');
+          setFocus($('pId').value, { mode: 'descendants' });
+        });
+        $('shareLineageBtn').addEventListener('click', () => shareLineage($('pId').value));
+
+        $('addMotherBtn').addEventListener('click', () => openLinkModal($('pId').value, 'parent', 'female'));
+        $('addFatherBtn').addEventListener('click', () => openLinkModal($('pId').value, 'parent', 'male'));
+        $('addSpouseBtn').addEventListener('click', () => openLinkModal($('pId').value, 'spouse'));
+        $('addChildBtn').addEventListener('click', () => openLinkModal($('pId').value, 'child'));
+
+        $('linkModalClose').addEventListener('click', () => closeModal('linkModal'));
+        $('tabLinkExisting').addEventListener('click', () => switchLinkTab('existing'));
+        $('tabLinkNew').addEventListener('click', () => switchLinkTab('new'));
+
+        $('btnConfirmLinkExisting').addEventListener('click', () => {
+          const candidateId = $('existingCandidateSelect').value;
+          if (!candidateId) return;
+          if (!linkPeople(linkContext.basePersonId, candidateId, linkContext.relType)) { showToast(T('Bu bağlantı kurulamaz', 'This link is not allowed')); return; }
+          closeModal('linkModal');
+          openPersonModal(linkContext.basePersonId);
+          renderAll();
+          if (!state._saveFailed) showToast(i18n[state.prefs.lang].savedToast);
+        });
+
+        $('btnConfirmLinkNew').addEventListener('click', () => {
+          const name = $('newRelName').value.trim();
+          if (!name) return;
+          const bCheck = normalizeDateInput($('newRelBirth').value);
+          if (!bCheck.valid) {
+            showToast(i18n[state.prefs.lang].invalidDateToast);
+            return;
+          }
+          const newId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          state.people.push({
+            id: newId,
+            name,
+            gender: $('newRelGender').value || 'other',
+            birthPlace: '',
+            birthDate: bCheck.value,
+            deathDate: '',
+            note: '',
+            photo: '',
+            parents: [],
+            spouses: [],
+            children: []
+          });
+          linkPeople(linkContext.basePersonId, newId, linkContext.relType);
+          closeModal('linkModal');
+          openPersonModal(linkContext.basePersonId);
+          renderAll();
+          if (!state._saveFailed) showToast(i18n[state.prefs.lang].savedToast);
+        });
+
+        $('personForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = $('pFullName').value.trim();
+          if (!name) return;
+
+          const birthRes = normalizeDateInput($('pBirthDate').value);
+          const deathRes = normalizeDateInput($('pDeathDate').value);
+          if (!birthRes.valid || !deathRes.valid) {
+            showToast(i18n[state.prefs.lang].invalidDateToast);
+            return;
+          }
+
+          const existingId = $('pId').value;
+          if (existingId) {
+            const target = state.people.find((p) => p.id === existingId);
+            if (target) {
+              target.name = name;
+              target.gender = $('pGender').value;
+              target.birthPlace = $('pBirthPlace').value.trim();
+              target.birthDate = birthRes.value;
+              target.deathDate = deathRes.value;
+              target.deceased = $('pDeceased').checked || Boolean(deathRes.value);
+              target.note = $('pNote').value.trim();
+              target.photo = pendingPhotoData;
+            }
+          } else {
+            const id = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            state.people.push({
+              id,
+              name,
+              gender: $('pGender').value,
+              birthPlace: $('pBirthPlace').value.trim(),
+              birthDate: birthRes.value,
+              deathDate: deathRes.value,
+              deceased: $('pDeceased').checked || Boolean(deathRes.value),
+              note: $('pNote').value.trim(),
+              photo: pendingPhotoData,
+              parents: [],
+              spouses: [],
+              children: []
+            });
+            }
+
+          const wasNew = !$('pId').value;
+          ensureConsistency();
+          savePeople();
+          closeModal('personModal');
+          renderAll();
+          if (wasNew && state.people.length) setFocus(state.people[state.people.length - 1].id);
+          if (!state._saveFailed) showToast(i18n[state.prefs.lang].savedToast);
+        });
+
+        $('btnDeletePerson').addEventListener('click', () => {
+          const id = $('pId').value;
+          if (id) deletePerson(id);
+        });
+
+        document.querySelectorAll('[data-date-target]').forEach((btn) => {
+          btn.addEventListener('click', () => openDateHelper(btn.dataset.dateTarget));
+        });
+        $('dateModalClose').addEventListener('click', () => closeModal('dateModal'));
+        $('btnClearDateField').addEventListener('click', () => {
+          if (activeDateTargetId) $(activeDateTargetId).value = '';
+          closeModal('dateModal');
+        });
+        $('btnApplyDateHelper').addEventListener('click', () => {
+          if (!activeDateTargetId) return;
+          const mode = $('dhApprox').value;
+          const d = $('dhDay').value;
+          const m = $('dhMonth').value;
+          const y = ($('dhYear').value || '').trim();
+          let res = '';
+          if (mode === 'yearOnly') res = y;
+          else if (mode === 'approxYear') res = y ? `~${y}` : '';
+          else if (mode === 'approxFull') res = (d && m && y) ? `~${d}.${m}.${y}` : (y ? `~${y}` : '');
+          else res = (d && m && y) ? `${d}.${m}.${y}` : (m && y ? `${m}.${y}` : y);
+          $(activeDateTargetId).value = res;
+          closeModal('dateModal');
+        });
+
+        function closeWelcome() {
+          state.prefs.skipWelcome = $('skipWelcomeCheckbox').checked;
+          savePrefs();
+          closeModal('welcomeModal');
+        }
+        $('startAppBtn').addEventListener('click', closeWelcome);
+        $('welcomeCloseX').addEventListener('click', closeWelcome);
+        $('welcomeModal').addEventListener('click', (e) => {
+          if (e.target === $('welcomeModal')) closeWelcome();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          for (const id of ['infoModal', 'dateModal', 'linkModal', 'personModal']) {
+            if ($(id).classList.contains('open')) { closeModal(id); return; }
+          }
+          if ($('welcomeModal').classList.contains('open')) closeWelcome();
+        });
+        $('infoModalClose').addEventListener('click', () => closeModal('infoModal'));
+        $('infoModal').addEventListener('click', (e) => {
+          if (e.target === $('infoModal')) closeModal('infoModal');
+        });
+
+        const setThemeVal = (th) => {
+          state.prefs.theme = th;
+          savePrefs();
+          applyThemeAndLang();
+          renderAll();
+        };
+        const setLangVal = (lg) => {
+          state.prefs.lang = lg;
+          savePrefs();
+          applyThemeAndLang();
+          renderAll();
+        };
+        $('btnThemeLight').addEventListener('click', () => setThemeVal('light'));
+        $('btnThemeDark').addEventListener('click', () => setThemeVal('dark'));
+        $('wBtnLight').addEventListener('click', () => setThemeVal('light'));
+        $('wBtnDark').addEventListener('click', () => setThemeVal('dark'));
+        $('btnLangTr').addEventListener('click', () => setLangVal('tr'));
+        $('btnLangEn').addEventListener('click', () => setLangVal('en'));
+        $('wBtnTr').addEventListener('click', () => setLangVal('tr'));
+        $('wBtnEn').addEventListener('click', () => setLangVal('en'));
+        $('btnOpenWelcome').addEventListener('click', () => {
+          $('skipWelcomeCheckbox').checked = Boolean(state.prefs.skipWelcome);
+          openModal('welcomeModal');
+        });
+
+        $('btnOpenGuideReport').addEventListener('click', openGuideReportModal);
+        $('openListReportBtn').addEventListener('click', openGuideReportModal);
+        $('btnPrintTree').addEventListener('click', () => triggerPrintHtml(buildGuideReportHtml()));
+        $('btnExportSvg').addEventListener('click', exportTreeSvg);
+        $('btnExportPng').addEventListener('click', exportTreePng);
+
+        $('btnExportJson').addEventListener('click', exportJson);
+        $('btnImportJsonTrigger').addEventListener('click', () => $('jsonFileInput').click());
+        $('jsonFileInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            const text = r.result;
+            const apply = () => {
+              snapshotBackup();
+              try { importFlexibleJson(text); }
+              catch (err) { showToast(T('JSON içe aktarılamadı', 'Could not import JSON')); }
+            };
+            if (state.people.length) {
+              customConfirm(T(`Mevcut ${state.people.length} kişilik kayıt dosyadaki verilerle değiştirilecek. Önceki veri "Son Yedeği Geri Yükle" ile geri alınabilir. Devam edilsin mi?`,
+                `Your current ${state.people.length} records will be replaced by the file's data. You can undo this with "Restore Last Backup". Continue?`), apply);
+            } else apply();
+          };
+          r.readAsText(f, 'utf-8');
+          e.target.value = '';
+        });
+
+        $('btnExportGedcom').addEventListener('click', exportGedcom);
+        $('btnImportGedcomTrigger').addEventListener('click', () => $('gedcomFileInput').click());
+        $('gedcomFileInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            let text;
+            try { text = new TextDecoder('utf-8', { fatal: true }).decode(r.result); }
+            catch (_) {
+              try { text = new TextDecoder('windows-1254').decode(r.result); }
+              catch (__) { text = new TextDecoder('utf-8').decode(r.result); }
+            }
+            const apply = () => {
+              snapshotBackup();
+              try { importGedcom(text); }
+              catch (err) { showToast(T('GEDCOM içe aktarılamadı', 'Could not import GEDCOM')); }
+            };
+            if (state.people.length) {
+              customConfirm(T(`Mevcut ${state.people.length} kişilik kayıt dosyadaki verilerle değiştirilecek. Önceki veri "Son Yedeği Geri Yükle" ile geri alınabilir. Devam edilsin mi?`,
+                `Your current ${state.people.length} records will be replaced by the file's data. You can undo this with "Restore Last Backup". Continue?`), apply);
+            } else apply();
+          };
+          r.readAsArrayBuffer(f);
+          e.target.value = '';
+        });
+
+        $('btnRestorePrev').addEventListener('click', restoreBackup);
+        $('btnRunHealthCheck').addEventListener('click', runHealthCheck);
+
+        $('btnLoadSample').addEventListener('click', () => {
+          customConfirm(T('3 kuşaklı örnek aile verisi yüklensin mi? (Mevcut veri yedeğe alınır)', 'Load the 3-generation sample family? (Current data is backed up)'), () => {
+            snapshotBackup();
+            state.people = JSON.parse(JSON.stringify(sampleFamily));
+            ensureConsistency();
+            savePeople();
+            renderAll();
+            showToast(T('Örnek aile yüklendi', 'Sample family loaded'));
+          });
+        });
+
+        $('btnClearAll').addEventListener('click', () => {
+          customConfirm(T('Tüm kişi kayıtları silinip boş ağaç başlatılsın mı? (Mevcut veri yedeğe alınır)', 'Delete all records and start an empty tree? (Current data is backed up)'), () => {
+            snapshotBackup();
+            state.people = [];
+            resetFocusState();
+            savePeople();
+            renderAll();
+            showToast(T('Boş ağaç başlatıldı', 'Empty tree started'));
+          });
+        });
+
+        $('btnSendWishMail').addEventListener('click', () => {
+          const body = encodeURIComponent(($('wishText').value || '').trim());
+          const subj = encodeURIComponent('NeseB Dilek / Öneri');
+          window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${subj}&body=${body}`;
+        });
+
+        $('btnCopyWish').addEventListener('click', () => {
+          const txt = ($('wishText').value || '').trim();
+          if (!txt) return;
+          navigator.clipboard?.writeText(txt);
+          showToast(i18n[state.prefs.lang].copiedToast);
+        });
+
+        const getInvite = () => T('NeseB — Aile ve kuşak ağacını sade ve çevrimdışı oluşturabileceğin uygulama: ', 'NeseB — a simple offline app to build your family and generation tree: ') + window.location.href;
+        $('btnShareApp').addEventListener('click', async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: 'NeseB', text: getInvite(), url: window.location.href });
+              return;
+            } catch (_) {}
+          }
+          navigator.clipboard?.writeText(getInvite());
+          showToast(i18n[state.prefs.lang].copiedToast);
+        });
+
+        $('btnCopyShareText').addEventListener('click', () => {
+          navigator.clipboard?.writeText(getInvite());
+          showToast(i18n[state.prefs.lang].copiedToast);
+        });
+      }
+
+      function init() {
+        let startupNotice = '';
+        initDateHelperSelects();
+        bindEvents();
+
+        try {
+          const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+          if (savedPrefs) state.prefs = { ...state.prefs, ...savedPrefs };
+          state.focusScope = ['narrow', 'siblings', 'extended'].includes(state.prefs.focusScope) ? state.prefs.focusScope : 'siblings';
+        } catch (_) {}
+
+        try {
+          const rawPeople = localStorage.getItem(STORAGE_KEY);
+          if (rawPeople !== null) {
+            let parsed = null;
+            try { parsed = JSON.parse(rawPeople); } catch (_) {}
+            if (Array.isArray(parsed)) {
+              state.people = parsed;
+            } else {
+              try { localStorage.setItem(CORRUPT_KEY, rawPeople); } catch (_) {}
+              state.people = [];
+              startupNotice = T('Kayıtlı veri okunamadı; ham kopyası ayrıca saklandı.', 'Saved data could not be read; a raw copy was kept separately.');
+            }
+          } else {
+            state.people = JSON.parse(JSON.stringify(sampleFamily));
+          }
+        } catch (_) {
+          state.people = JSON.parse(JSON.stringify(sampleFamily));
+        }
+
+        ensureConsistency();
+        renderAll();
+        if (state.viewMode === 'tree' && state.focusedPersonId) centerOnFocus(false); else centerTree();
+        if (startupNotice) setTimeout(() => showToast(startupNotice), 700);
+
+        if (!state.prefs.skipWelcome) {
+          $('skipWelcomeCheckbox').checked = Boolean(state.prefs.skipWelcome);
+          openModal('welcomeModal');
+        }
+
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
+          });
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
