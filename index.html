@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes, viewport-fit=cover" />
   <meta name="theme-color" content="#5f8d7b" />
   <title>NeseB — Aile &amp; Kuşak Ağacı</title>
   <link rel="manifest" href="manifest.json" />
@@ -120,8 +120,9 @@
     .app-shell {
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
       overflow: hidden;
     }
 
@@ -441,6 +442,15 @@
 
     .focus-reset-btn.visible { display: inline-flex; }
 
+    .install-box {
+      display: none; flex-direction: column; gap: 10px; margin: 0 0 14px; padding: 14px;
+      border-radius: var(--radius-lg, 16px); background: var(--bg-pastel-sage); border: 1px solid var(--border-strong);
+    }
+    .install-box.show { display: flex; }
+    .install-box strong { font-size: 0.98rem; }
+    .install-box .install-sub { font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; }
+    .install-help { display: none; font-size: 0.84rem; line-height: 1.55; padding: 10px 12px; border-radius: 12px; background: var(--bg-surface); border: 1px dashed var(--border-strong); }
+    .install-help.show { display: block; }
     .focus-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .card-edit-btn {
       position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; padding: 0;
@@ -674,7 +684,8 @@
     }
 
     .bottom-nav {
-      height: 58px;
+      height: calc(58px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       background: var(--bg-surface);
       border-top: 1px solid var(--border);
       display: grid;
@@ -1009,6 +1020,13 @@
                   <button class="btn" id="btnLangEn">EN</button>
                 </div>
               </div>
+              <div class="settings-row" id="settingsInstallRow" style="display:none;">
+                <div>
+                  <strong>Uygulamayı Kur</strong>
+                  <div style="font-size:0.82rem;color:var(--text-muted);">Ana ekrana ekle: tam ekran ve çevrimdışı kullanım</div>
+                </div>
+                <button class="btn btn-primary" id="settingsInstallBtn">⬇ Kur</button>
+              </div>
               <div class="settings-row">
                 <div>
                   <strong id="lblWelcomeAgain">Karşılama Ekranı</strong>
@@ -1147,6 +1165,15 @@
           </div>
         </div>
         <button id="welcomeCloseX" class="icon-close" aria-label="Kapat">✕</button>
+      </div>
+
+      <div id="installBox" class="install-box">
+        <div>
+          <strong>Uygulama olarak kur</strong>
+          <div class="install-sub">Ana ekrana ekleyin: tam ekran açılır, internetsiz çalışır, adres çubuğu görünmez. Bu sadece bir web sayfası değil, telefona kurulan bir uygulamadır.</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="installBtn">⬇ Uygulamayı Kur</button>
+        <div id="installHelp" class="install-help"></div>
       </div>
 
       <p id="welcomeBody" style="margin:0 0 14px;font-size:0.92rem;line-height:1.5;color:var(--text-muted);">
@@ -1543,7 +1570,7 @@
       const $ = (id) => document.getElementById(id);
       const T = (tr, en) => (state.prefs.lang === 'en' ? en : tr);
 
-      const EN_DICT = {"Aile & Kuşak Ağacı": "Family & Generation Tree", "Ad, soyad veya memleket ara...": "Search name, surname or birthplace...", "Temizle": "Clear", "Kuşak Listesi": "Generation List", "Rehber Raporu": "Guide Report", "Görünüm Modu": "View Mode", "Kuşak Ağacı": "Generation Tree", "Ağaç": "Tree", "Liste": "List", "Tüm Ağacı Göster": "Show Full Tree", "Tüm Ağaç": "Full Tree", "Yeni Kişi Ekle": "Add New Person", "Ortala": "Center", "Sığdır ve Ortala": "Fit & Center", "Uzaklaştır": "Zoom Out", "Görünüm ve Dil": "Appearance & Language", "Tema": "Theme", "Açık pastel veya koyu tema seçimi": "Choose light pastel or dark theme", "Açık": "Light", "Koyu": "Dark", "Karşılama Ekranı": "Welcome Screen", "Tanıtım penceresini tekrar aç": "Open the intro window again", "Karşılama Penceresi": "Welcome Window", "Raporlama, Yazdırma ve Görselleştirme": "Reports, Printing & Visuals", "Kuşak Rehberi Raporu": "Generation Guide Report", "Kuşaklara göre tam aile rehberi ve not dökümü": "Full family guide by generation, with notes", "Rehberi Aç": "Open Guide", "Tek Sayfa / Poster Yazdır": "Print Single Page / Poster", "Tarayıcı üzerinden düzenli kağıt çıktısı al": "Get a tidy paper printout from your browser", "Yazdır": "Print", "Görsel Olarak İndir": "Download as Image", "Kuşak ağacını SVG veya PNG görsel olarak kaydet": "Save the tree as an SVG or PNG image", "SVG İndir": "Download SVG", "PNG İndir": "Download PNG", "Yedekleme, GEDCOM ve Veri Kontrolü": "Backup, GEDCOM & Data Check", "JSON Yedek & İçe Aktar": "JSON Backup & Import", "Yerel verileri JSON olarak yedekle veya farklı JSON şemasından aktar": "Back up local data as JSON or import from another JSON schema", "JSON Yedek Al": "Download JSON Backup", "JSON Yükle": "Load JSON", "Standart .ged dosyası içe veya dışa aktar": "Import or export a standard .ged file", "GEDCOM İndir": "Download GEDCOM", "GEDCOM Yükle": "Load GEDCOM", "Kayıt Sağlık Kontrolü": "Record Health Check", "Eksik bilgi, tarih formatı veya bağ tutarsızlıklarını tara": "Scan for missing info, date formats or inconsistent links", "Veri Kontrolü": "Data Check", "Son Yedeği Geri Yükle": "Restore Last Backup", "İçe aktarma, örnek yükleme veya silme öncesi otomatik alınan son kopyaya dön": "Go back to the copy taken automatically before an import, sample load or delete", "Geri Yükle": "Restore", "Örnek Aile veya Boş Ağaç": "Sample Family or Empty Tree", "3 kuşaklı örnek aileye dön veya ağacı temizle": "Load the 3-generation sample family or clear the tree", "Örnek Aile": "Sample Family", "Boş Ağaç": "Empty Tree", "Dilek / Öneri ve Arkadaşına Öner": "Feedback & Share with a Friend", "Dilek veya Öneriniz (umitterzi@msn.com)": "Your Feedback or Suggestion (umitterzi@msn.com)", "Uygulama için önerilerinizi veya dileklerinizi yazın...": "Write your suggestions or wishes for the app...", "E-posta ile Gönder": "Send by Email", "Metni Kopyala": "Copy Text", "Arkadaşına Öner": "Recommend to a Friend", "NeseB aile ağacı uygulamasını sevdiklerinle paylaş": "Share the NeseB family tree app with your loved ones", "Paylaş": "Share", "Davet Metnini Kopyala": "Copy Invite Text", "Ana Sekmeler": "Main Tabs", "Ayarlar": "Settings", "NeseB'e Hoş Geldiniz": "Welcome to NeseB", "Çevrimdışı, sade ve modern aile kuşağı uygulaması": "An offline, simple and modern family generation app", "Kapat": "Close", "Tüm kayıtlarınız tarayıcınızda güvenle saklanır. JSON ve GEDCOM içe/dışa aktarım, kişiye odaklanan soy görünümü, kuşak listesi, raporlama ve görsel dışa aktarım özelliklerini kullanabilirsiniz.": "All your records are stored safely in your browser. You can use JSON and GEDCOM import/export, a person-focused lineage view, the generation list, reports and image export.", "Dil": "Language", "Sonraki açılışlarda karşılama ekranını atla": "Skip the welcome screen on next launches", "Uygulamaya Başla →": "Start the App →", "Kişi Kartı": "Person Card", "◎ Üst & Alt Soy Odağı": "◎ Focus: Ancestors & Descendants", "↑ Üst Soy": "↑ Ancestors", "↓ Alt Soy": "↓ Descendants", "+ Anne Ekle": "+ Add Mother", "+ Baba Ekle": "+ Add Father", "+ Eş Ekle": "+ Add Spouse", "+ Çocuk Ekle": "+ Add Child", "Fotoğraf Seç": "Choose Photo", "Fotoğraf Çek": "Take Photo", "Kaldır": "Remove", "Fotoğraf otomatik sıkıştırılarak kaydedilir.": "Photos are compressed automatically when saved.", "Çek ve Kullan": "Capture & Use", "Kamerayı Kapat": "Close Camera", "Adı ve Soyadı *": "Full Name *", "Örn: Ayşe Yılmaz": "e.g. Jane Smith", "Cinsiyet": "Gender", "Belirtilmemiş": "Not specified", "Kadın": "Female", "Erkek": "Male", "Memleket / Doğum Yeri": "Hometown / Birthplace", "Örn: Trabzon / Of": "e.g. Trabzon / Of", "Doğum Tarihi (GG.AA.YYYY, AA.YYYY veya ~YYYY)": "Birth Date (DD.MM.YYYY, MM.YYYY or ~YYYY)", "15.05.1975 veya ~1975": "15.05.1975 or ~1975", "Tarih Yardımcısı": "Date Helper", "Vefat Tarihi (Yaşıyorsa boş bırakın)": "Death Date (leave empty if living)", "20.11.2022 veya ~2020": "20.11.2022 or ~2020", "Vefat etti (tarihi bilinmiyor)": "Deceased (date unknown)", "Aile Hikayesi / Meslek / Kısa Not": "Family Story / Occupation / Short Note", "Meslek, aile hikayesi, lakap veya önemli notlar...": "Occupation, family story, nickname or important notes...", "Mevcut Bağlantılar": "Existing Links", "Kişiyi Sil": "Delete Person", "İptal": "Cancel", "Kaydet": "Save", "Akraba Bağla": "Link Relative", "Mevcut Kişiden Seç": "Choose Existing Person", "Yeni Kişi Oluştur": "Create New Person", "Kayıtlı Kişi Seçin": "Select a Saved Person", "Bağla": "Link", "Ad Soyad": "Full Name", "Doğum (GG.AA.YYYY / ~YYYY)": "Birth (DD.MM.YYYY / ~YYYY)", "01.01.1980 veya ~1980": "01.01.1980 or ~1980", "Oluştur ve Bağla": "Create & Link", "Tutarlı Tarih Şablonu": "Consistent Date Template", "Gün": "Day", "Ay": "Month", "Yıl": "Year", "Yaklaşık / Tahmini?": "Approximate / Estimated?", "Tam Tarih (GG.AA.YYYY)": "Full Date (DD.MM.YYYY)", "Sadece Yıl (YYYY)": "Year Only (YYYY)", "Yaklaşık Yıl (~YYYY)": "Approximate Year (~YYYY)", "Yaklaşık Tarih (~GG.AA.YYYY)": "Approximate Date (~DD.MM.YYYY)", "Uygula": "Apply", "Bilgi": "Info", "Geri": "Back", "Soy": "Lineage", "+ Kardeş": "+ Siblings", "Geniş Aile": "Extended Family", "Yalnızca üst ve alt soy": "Ancestors and descendants only", "Soy + kardeşler": "Lineage + siblings", "Amca, hala, dayı ve kuzenler dahil": "Includes aunts, uncles and cousins", "Önceki kişiye dön": "Back to previous person", "Kapsam": "Scope", "⇪ Bu kişinin ailesini paylaş": "⇪ Share this person’s family"};
+      const EN_DICT = {"Aile & Kuşak Ağacı": "Family & Generation Tree", "Ad, soyad veya memleket ara...": "Search name, surname or birthplace...", "Temizle": "Clear", "Kuşak Listesi": "Generation List", "Rehber Raporu": "Guide Report", "Görünüm Modu": "View Mode", "Kuşak Ağacı": "Generation Tree", "Ağaç": "Tree", "Liste": "List", "Tüm Ağacı Göster": "Show Full Tree", "Tüm Ağaç": "Full Tree", "Yeni Kişi Ekle": "Add New Person", "Ortala": "Center", "Sığdır ve Ortala": "Fit & Center", "Uzaklaştır": "Zoom Out", "Görünüm ve Dil": "Appearance & Language", "Tema": "Theme", "Açık pastel veya koyu tema seçimi": "Choose light pastel or dark theme", "Açık": "Light", "Koyu": "Dark", "Karşılama Ekranı": "Welcome Screen", "Tanıtım penceresini tekrar aç": "Open the intro window again", "Karşılama Penceresi": "Welcome Window", "Raporlama, Yazdırma ve Görselleştirme": "Reports, Printing & Visuals", "Kuşak Rehberi Raporu": "Generation Guide Report", "Kuşaklara göre tam aile rehberi ve not dökümü": "Full family guide by generation, with notes", "Rehberi Aç": "Open Guide", "Tek Sayfa / Poster Yazdır": "Print Single Page / Poster", "Tarayıcı üzerinden düzenli kağıt çıktısı al": "Get a tidy paper printout from your browser", "Yazdır": "Print", "Görsel Olarak İndir": "Download as Image", "Kuşak ağacını SVG veya PNG görsel olarak kaydet": "Save the tree as an SVG or PNG image", "SVG İndir": "Download SVG", "PNG İndir": "Download PNG", "Yedekleme, GEDCOM ve Veri Kontrolü": "Backup, GEDCOM & Data Check", "JSON Yedek & İçe Aktar": "JSON Backup & Import", "Yerel verileri JSON olarak yedekle veya farklı JSON şemasından aktar": "Back up local data as JSON or import from another JSON schema", "JSON Yedek Al": "Download JSON Backup", "JSON Yükle": "Load JSON", "Standart .ged dosyası içe veya dışa aktar": "Import or export a standard .ged file", "GEDCOM İndir": "Download GEDCOM", "GEDCOM Yükle": "Load GEDCOM", "Kayıt Sağlık Kontrolü": "Record Health Check", "Eksik bilgi, tarih formatı veya bağ tutarsızlıklarını tara": "Scan for missing info, date formats or inconsistent links", "Veri Kontrolü": "Data Check", "Son Yedeği Geri Yükle": "Restore Last Backup", "İçe aktarma, örnek yükleme veya silme öncesi otomatik alınan son kopyaya dön": "Go back to the copy taken automatically before an import, sample load or delete", "Geri Yükle": "Restore", "Örnek Aile veya Boş Ağaç": "Sample Family or Empty Tree", "3 kuşaklı örnek aileye dön veya ağacı temizle": "Load the 3-generation sample family or clear the tree", "Örnek Aile": "Sample Family", "Boş Ağaç": "Empty Tree", "Dilek / Öneri ve Arkadaşına Öner": "Feedback & Share with a Friend", "Dilek veya Öneriniz (umitterzi@msn.com)": "Your Feedback or Suggestion (umitterzi@msn.com)", "Uygulama için önerilerinizi veya dileklerinizi yazın...": "Write your suggestions or wishes for the app...", "E-posta ile Gönder": "Send by Email", "Metni Kopyala": "Copy Text", "Arkadaşına Öner": "Recommend to a Friend", "NeseB aile ağacı uygulamasını sevdiklerinle paylaş": "Share the NeseB family tree app with your loved ones", "Paylaş": "Share", "Davet Metnini Kopyala": "Copy Invite Text", "Ana Sekmeler": "Main Tabs", "Ayarlar": "Settings", "NeseB'e Hoş Geldiniz": "Welcome to NeseB", "Çevrimdışı, sade ve modern aile kuşağı uygulaması": "An offline, simple and modern family generation app", "Kapat": "Close", "Tüm kayıtlarınız tarayıcınızda güvenle saklanır. JSON ve GEDCOM içe/dışa aktarım, kişiye odaklanan soy görünümü, kuşak listesi, raporlama ve görsel dışa aktarım özelliklerini kullanabilirsiniz.": "All your records are stored safely in your browser. You can use JSON and GEDCOM import/export, a person-focused lineage view, the generation list, reports and image export.", "Dil": "Language", "Sonraki açılışlarda karşılama ekranını atla": "Skip the welcome screen on next launches", "Uygulamaya Başla →": "Start the App →", "Kişi Kartı": "Person Card", "◎ Üst & Alt Soy Odağı": "◎ Focus: Ancestors & Descendants", "↑ Üst Soy": "↑ Ancestors", "↓ Alt Soy": "↓ Descendants", "+ Anne Ekle": "+ Add Mother", "+ Baba Ekle": "+ Add Father", "+ Eş Ekle": "+ Add Spouse", "+ Çocuk Ekle": "+ Add Child", "Fotoğraf Seç": "Choose Photo", "Fotoğraf Çek": "Take Photo", "Kaldır": "Remove", "Fotoğraf otomatik sıkıştırılarak kaydedilir.": "Photos are compressed automatically when saved.", "Çek ve Kullan": "Capture & Use", "Kamerayı Kapat": "Close Camera", "Adı ve Soyadı *": "Full Name *", "Örn: Ayşe Yılmaz": "e.g. Jane Smith", "Cinsiyet": "Gender", "Belirtilmemiş": "Not specified", "Kadın": "Female", "Erkek": "Male", "Memleket / Doğum Yeri": "Hometown / Birthplace", "Örn: Trabzon / Of": "e.g. Trabzon / Of", "Doğum Tarihi (GG.AA.YYYY, AA.YYYY veya ~YYYY)": "Birth Date (DD.MM.YYYY, MM.YYYY or ~YYYY)", "15.05.1975 veya ~1975": "15.05.1975 or ~1975", "Tarih Yardımcısı": "Date Helper", "Vefat Tarihi (Yaşıyorsa boş bırakın)": "Death Date (leave empty if living)", "20.11.2022 veya ~2020": "20.11.2022 or ~2020", "Vefat etti (tarihi bilinmiyor)": "Deceased (date unknown)", "Aile Hikayesi / Meslek / Kısa Not": "Family Story / Occupation / Short Note", "Meslek, aile hikayesi, lakap veya önemli notlar...": "Occupation, family story, nickname or important notes...", "Mevcut Bağlantılar": "Existing Links", "Kişiyi Sil": "Delete Person", "İptal": "Cancel", "Kaydet": "Save", "Akraba Bağla": "Link Relative", "Mevcut Kişiden Seç": "Choose Existing Person", "Yeni Kişi Oluştur": "Create New Person", "Kayıtlı Kişi Seçin": "Select a Saved Person", "Bağla": "Link", "Ad Soyad": "Full Name", "Doğum (GG.AA.YYYY / ~YYYY)": "Birth (DD.MM.YYYY / ~YYYY)", "01.01.1980 veya ~1980": "01.01.1980 or ~1980", "Oluştur ve Bağla": "Create & Link", "Tutarlı Tarih Şablonu": "Consistent Date Template", "Gün": "Day", "Ay": "Month", "Yıl": "Year", "Yaklaşık / Tahmini?": "Approximate / Estimated?", "Tam Tarih (GG.AA.YYYY)": "Full Date (DD.MM.YYYY)", "Sadece Yıl (YYYY)": "Year Only (YYYY)", "Yaklaşık Yıl (~YYYY)": "Approximate Year (~YYYY)", "Yaklaşık Tarih (~GG.AA.YYYY)": "Approximate Date (~DD.MM.YYYY)", "Uygula": "Apply", "Bilgi": "Info", "Uygulama olarak kur": "Install as an app", "Ana ekrana ekleyin: tam ekran açılır, internetsiz çalışır, adres çubuğu görünmez. Bu sadece bir web sayfası değil, telefona kurulan bir uygulamadır.": "Add it to your home screen: it opens full screen, works offline and has no address bar. This is not just a web page, it is an app installed on your phone.", "⬇ Uygulamayı Kur": "⬇ Install the App", "Uygulamayı Kur": "Install the App", "Ana ekrana ekle: tam ekran ve çevrimdışı kullanım": "Add to home screen: full screen and offline use", "⬇ Kur": "⬇ Install", "Geri": "Back", "Soy": "Lineage", "+ Kardeş": "+ Siblings", "Geniş Aile": "Extended Family", "Yalnızca üst ve alt soy": "Ancestors and descendants only", "Soy + kardeşler": "Lineage + siblings", "Amca, hala, dayı ve kuzenler dahil": "Includes aunts, uncles and cousins", "Önceki kişiye dön": "Back to previous person", "Kapsam": "Scope", "⇪ Bu kişinin ailesini paylaş": "⇪ Share this person’s family"};
       const _origText = new WeakMap();
       const DYN_SEL = '#treeStage,#generationSections,#infoModal,#searchResults,#existingRelationsChips,#toast,#print-area,#personModalTitle,#existingCandidateSelect,#dhMonth,#dhDay,script,style';
       function translateStatic() {
@@ -2278,12 +2305,18 @@
         svg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
 
         const paths = [];
+        const LINE_COLORS = ['#2f9e6e', '#e0743c', '#4f7fd6', '#c04fa5', '#c99a16', '#2aa1b3', '#8d62d1', '#d9506a'];
+        const colorOf = new Map();
+        const pick = (key) => {
+          if (!colorOf.has(key)) colorOf.set(key, LINE_COLORS[colorOf.size % LINE_COLORS.length]);
+          return colorOf.get(key);
+        };
         const drawnSpouses = new Set();
         const heartPos = new Map();
-        const heartSvg = (hx, hy) => `
+        const heartSvg = (hx, hy, col) => `
               <g transform="translate(${hx}, ${hy})">
-                <circle r="9" fill="var(--bg-surface)" stroke="var(--line-spouse)" stroke-width="1.6" />
-                <path d="M0 3.4 C-3.6 0.8 -4.8 -2.2 -2.3 -3.5 C-0.9 -4.2 0 -3 0 -2.2 C0 -3 0.9 -4.2 2.3 -3.5 C4.8 -2.2 3.6 0.8 0 3.4 Z" fill="var(--line-spouse)" />
+                <circle r="9" fill="var(--bg-surface)" stroke="${col}" stroke-width="1.6" />
+                <path d="M0 3.4 C-3.6 0.8 -4.8 -2.2 -2.3 -3.5 C-0.9 -4.2 0 -3 0 -2.2 C0 -3 0.9 -4.2 2.3 -3.5 C4.8 -2.2 3.6 0.8 0 3.4 Z" fill="${col}" />
               </g>`;
 
         visiblePeople.forEach((p) => {
@@ -2297,6 +2330,7 @@
             if (drawnSpouses.has(pairKey)) return;
             drawnSpouses.add(pairKey);
 
+            const col = pick(pairKey);
             const ua = unitOf.get(p.id);
             const ub = unitOf.get(sid);
             if (ua && ub && ua.u === ub.u && Math.abs(ua.i - ub.i) > 1) {
@@ -2305,8 +2339,8 @@
               const ax = pPos.x + pPos.w / 2;
               const bx = sPos.x + sPos.w / 2;
               const hx = (ax + bx) / 2;
-              paths.push(`<path d="M ${ax} ${bottom} L ${ax} ${ey} L ${bx} ${ey} L ${bx} ${bottom}" stroke="var(--line-spouse)" stroke-width="2.4" fill="none" />`);
-              paths.push(heartSvg(hx, ey));
+              paths.push(`<path d="M ${ax} ${bottom} L ${ax} ${ey} L ${bx} ${ey} L ${bx} ${bottom}" stroke="${col}" stroke-width="2.4" fill="none" />`);
+              paths.push(heartSvg(hx, ey, col));
               heartPos.set(pairKey, { x: hx, y: ey + 9 });
               return;
             }
@@ -2318,8 +2352,8 @@
             const x2 = rightPos.x;
             const cx = (x1 + x2) / 2;
 
-            paths.push(`<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--line-spouse)" stroke-width="2.4" />`);
-            paths.push(heartSvg(cx, midY));
+            paths.push(`<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="${col}" stroke-width="2.4" />`);
+            paths.push(heartSvg(cx, midY, col));
             heartPos.set(pairKey, { x: cx, y: midY + 9 });
           });
         });
@@ -2369,12 +2403,13 @@
               ? safeTop + (idx * usableSpan) / (count - 1)
               : (safeTop + safeBottom) / 2;
 
+            const col = pick(unit.parents.length === 2 ? unit.parents.join('--') : 's-' + unit.unitKey);
             const heart = unit.parents.length === 2 ? heartPos.get(unit.parents.join('--')) : null;
             const srcXs = [];
             if (heart) {
               srcXs.push(heart.x);
               paths.push(
-                `<path d="M ${heart.x} ${heart.y} L ${heart.x} ${barY}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+                `<path d="M ${heart.x} ${heart.y} L ${heart.x} ${barY}" stroke="${col}" stroke-width="2.4" fill="none" />`
               );
             } else {
               parentBoxes.forEach((pb) => {
@@ -2382,7 +2417,7 @@
                 const py = pb.y + pb.h;
                 srcXs.push(px);
                 paths.push(
-                  `<path d="M ${px} ${py} L ${px} ${barY}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+                  `<path d="M ${px} ${py} L ${px} ${barY}" stroke="${col}" stroke-width="2.4" fill="none" />`
                 );
               });
             }
@@ -2394,13 +2429,13 @@
             const busMax = Math.max(...allX);
             if (busMax - busMin > 0.5) {
               paths.push(
-                `<path d="M ${busMin} ${barY} L ${busMax} ${barY}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+                `<path d="M ${busMin} ${barY} L ${busMax} ${barY}" stroke="${col}" stroke-width="2.4" fill="none" />`
               );
             }
             childBoxes.forEach((cb) => {
               const cx = cb.x + cb.w / 2;
               paths.push(
-                `<path d="M ${cx} ${barY} L ${cx} ${cb.y}" stroke="var(--line-tree)" stroke-width="2.1" fill="none" />`
+                `<path d="M ${cx} ${barY} L ${cx} ${cb.y}" stroke="${col}" stroke-width="2.4" fill="none" />`
               );
             });
           });
@@ -3252,6 +3287,53 @@
         return escapeHtml(str).replace(/'/g, '&apos;');
       }
 
+      let deferredInstall = null;
+      const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      function installHelpHtml() {
+        const ua = navigator.userAgent || '';
+        const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (ios) {
+          return T('<strong>iPhone / iPad:</strong><br>1) Bu sayfayı <b>Safari</b>\'de açın.<br>2) Alttaki <b>Paylaş</b> (⬆) simgesine dokunun.<br>3) <b>Ana Ekrana Ekle</b>\'yi seçin.',
+            '<strong>iPhone / iPad:</strong><br>1) Open this page in <b>Safari</b>.<br>2) Tap the <b>Share</b> (⬆) icon.<br>3) Choose <b>Add to Home Screen</b>.');
+        }
+        if (/android/i.test(ua)) {
+          return T('<strong>Android:</strong><br>1) Tarayıcının <b>⋮ menüsünü</b> açın.<br>2) <b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b>\'ye dokunun.<br>3) Onaylayın; uygulama ana ekranınıza gelir.',
+            '<strong>Android:</strong><br>1) Open the browser <b>⋮ menu</b>.<br>2) Tap <b>Install app</b> or <b>Add to Home screen</b>.<br>3) Confirm; the app appears on your home screen.');
+        }
+        return T('<strong>Bilgisayar:</strong> Adres çubuğunun sağındaki <b>Yükle</b> simgesine veya tarayıcı menüsündeki <b>Uygulamayı yükle</b> seçeneğine tıklayın.',
+          '<strong>Desktop:</strong> Click the <b>Install</b> icon at the right of the address bar or choose <b>Install app</b> in the browser menu.');
+      }
+      function updateInstallUi() {
+        const show = !isStandalone();
+        const box = $('installBox');
+        if (box) box.classList.toggle('show', show);
+        const row = $('settingsInstallRow');
+        if (row) row.style.display = show ? '' : 'none';
+      }
+      async function triggerInstall(fromWelcome) {
+        if (deferredInstall) {
+          const ev = deferredInstall;
+          deferredInstall = null;
+          try { ev.prompt(); await ev.userChoice; } catch (_) {}
+          updateInstallUi();
+          return;
+        }
+        const html = installHelpHtml();
+        if (fromWelcome) {
+          const h = $('installHelp');
+          h.innerHTML = html;
+          h.classList.add('show');
+        } else {
+          $('infoModalTitle').textContent = T('Uygulamayı Kur', 'Install the App');
+          $('infoModalBody').innerHTML = `<div style="font-size:0.92rem;line-height:1.6;">${html}</div>`;
+          $('infoModalActions').innerHTML = `<button type="button" class="btn btn-primary" id="instClose">${T('Tamam', 'OK')}</button>`;
+          openModal('infoModal');
+          $('instClose').onclick = () => closeModal('infoModal');
+        }
+      }
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; updateInstallUi(); });
+      window.addEventListener('appinstalled', () => { deferredInstall = null; updateInstallUi(); showToast(T('Uygulama kuruldu', 'App installed')); });
+
       function safePhoto(v) {
         return (typeof v === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : '';
       }
@@ -3602,6 +3684,9 @@
           closeModal('welcomeModal');
         }
         $('startAppBtn').addEventListener('click', closeWelcome);
+        $('installBtn').addEventListener('click', () => triggerInstall(true));
+        $('settingsInstallBtn').addEventListener('click', () => triggerInstall(false));
+        updateInstallUi();
         $('welcomeCloseX').addEventListener('click', closeWelcome);
         $('welcomeModal').addEventListener('click', (e) => {
           if (e.target === $('welcomeModal')) closeWelcome();

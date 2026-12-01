@@ -1,5 +1,5 @@
 // NeseB servis çalışanı. Uygulamada değişiklik yaptığınızda CACHE_NAME sürümünü artırın.
-const CACHE_NAME = 'neseb-pwa-v1.2.0';
+const CACHE_NAME = 'neseb-pwa-v1.3.0';
 const CORE_ASSETS = [
   './',
   './index.html',
