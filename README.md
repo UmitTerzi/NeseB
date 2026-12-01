@@ -6,7 +6,7 @@ NeseB, aile büyüklerinizin ve akrabalarınızın kayıtlarını tutmanız, ku�
 
 | Masaüstü | Mobil |
 |---|---|
-| ![Masaüstü pano](pano.png) | ![Mobil pano](docs/mobil.png) |
+| ![Masaüstü pano](pano.png) | ![Mobil pano](mobil.png) |
 
 > Ekran görüntülerindeki kişiler örnek (kurgusal) aile verisidir.
 
